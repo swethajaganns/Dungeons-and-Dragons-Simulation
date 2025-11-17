@@ -1,0 +1,9 @@
+# Ignore compiled files
+*.o
+game
+
+# Ignore backup files
+*~
+
+# Ignore build folders (if any)
+build/
