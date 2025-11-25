@@ -38,6 +38,6 @@ ArmorItem createArmor(Item item, int defence);
 
 HealingItem createHealing(Item item, int healing);
 
-void printInventory(HealingItem inventory[], int *invCount);
+void printInventory(HealingItem inventory[], int invCount);
 
 #endif

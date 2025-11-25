@@ -35,10 +35,14 @@ HealingItem createHealing(Item item, int healing) {
   return healingItem;
 }
 
-void printInventory(HealingItem inventory[], int *count) {
+void printInventory(HealingItem inventory[], int inventoryCount) {
   puts("-----Inventory-----");
-  for (int i = 0; i < *count; i++) {
-    printf("%d. %s", i, inventory[i].item.name);
+  for (int i = 0; i < INVENTORY_SIZE; i++) {
+    if (i >= inventoryCount - 1) {
+      printf("%d. \n", i + 1);
+    } else {
+      printf("%d. %s", i + 1, inventory[i].item.name);
+    }
   }
   
   return;
