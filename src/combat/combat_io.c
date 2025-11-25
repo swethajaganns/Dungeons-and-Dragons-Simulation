@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "combat_io.h"
+#include "entity.h"
 
 /*
 Helper method clear_input_buffer() created to 
