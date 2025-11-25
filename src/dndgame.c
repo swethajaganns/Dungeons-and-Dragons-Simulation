@@ -1,0 +1,26 @@
+#include <stdlib.h>
+#include <stdio.h>
+#include <time.h>
+#include "entities.h"
+#include "item.h"
+#include "combat.h"
+
+int main() {
+  srand(time(NULL));
+
+  Item sword_item = createItem("Sword", EQUIPMENT);
+  Item plate_item = createItem("Plate", EQUIPMENT);
+  ToolItem sword = createTool(sword_item, 10);
+  ArmorItem plate = createArmor(plate_item, 10);
+
+
+  Entity player_entity = createEntity("Player", PLAYER, 20);
+  CombatEntity player_combat = createCEntity(player_entity, sword, plate);
+  HealingItem inventory[INVENTORY_SIZE];
+  Player player = createPlayer(player_combat, inventory, 0);
+
+  Entity orc_entity = createEntity("Orc", ENEMY, 10);
+  CombatEntity orc = createCEntity(orc_entity, sword, plate);
+
+  combat(player, orc);
+}
