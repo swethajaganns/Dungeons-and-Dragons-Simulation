@@ -1,1 +1,12 @@
-dndgame
+# Build artifacts
+*.o
+game
+
+# Coverage files
+*.gcda
+*.gcno
+coverage*
+*.html
+
+# Backup/editor junk
+*~
