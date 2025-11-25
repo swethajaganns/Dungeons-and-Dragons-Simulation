@@ -28,7 +28,10 @@ void useItem(Player *player, Item *item) {
       break;
     default:
       printf("The %s doesn't seem to do much.", healingItem->item.name);
+      break;
   }
+
+  return;
 }
 
 void printInventory(Player player) {
