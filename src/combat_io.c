@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <stdio.h>
+#include <stdbool.h>
 #include "entities.h"
 
 /*
@@ -32,6 +33,10 @@ int combat_get_userInt() {
 
     // check input
     while (user_res != 1) {
+        if (user_res == -1) {
+            fprintf(stderr, "Encountered unexpected EOF, exiting...\n");
+            exit(1);
+        }
         printf("Invalid input, please enter a valid number: ");
         clear_input_buffer(); // clears invalid characters typed by user
         user_res = scanf("%d", &user_val); // read again after clearing
@@ -55,27 +60,19 @@ int combat_get_userAction() {
     printf("\n=== Your Turn ===\n");
     printf("Choose an action:\n");
     printf("1. Attack\n");
-    printf("2. Heal\n");
+    printf("2. Use Item\n");
+    printf("3. View inventory\n");
     printf("Enter choice: ");  // fixed typo
 
     int user_choice = combat_get_userInt();
 
     // validate input
-    while (user_choice < 1 || user_choice > 2) {
-        printf("Invalid choice. Enter 1 or 2: ");
+    while (user_choice < 1 || user_choice > 3) {
+        printf("Invalid choice. Enter 1-3: ");
         user_choice = combat_get_userInt(); // get input again if initial input is determined invalid
+        
     }
     return user_choice;
-}
-
-/*
-Method combat_rng() is used to generate a random 
-value between given min and max values. Used for 
-hit rolls, damage rolls, and healing actions.
-*/
-int combat_rng(int min, int max) {
-    int gen_val = rand() % (max - min + 1) + min;
-    return gen_val;
 }
 
 /*
@@ -90,34 +87,43 @@ Additional notes:
 - Uses combat_rng() for simulating DnD-style dice rolls
 - Prints turn-by-turn feedback so player can understand outcomes
 */
-void combat_playerTurn(Entity *player, Entity *enemy) {
+void combat_playerTurn(Player *player, CombatEntity *enemy) {
     // display both player and enemy HP at the start of the turn
     printf("\nYour HP: %d | Enemy HP: %d\n",
-           player->currentHP, enemy->currentHP);
+           player->c_entity.entity.health, enemy->entity.health);
 
     // get and validate player's chosen action (attack or heal)
     int action = combat_get_userAction();
 
     // handle attack action
-    if (action == 1) {
-        // roll to hit using combat_rng
-        int hit_roll = combat_rng(1, 20);
-        printf("You roll a %d to hit.\n", hit_roll);
+    switch (action) {
+        case 1:
+            attack(player->c_entity, enemy);
+            return;
+        case 2:
+            if (player->inventoryCount <= 0) {
+                printf("%s reached for an item but realized they have none!\n",
+                    player->c_entity.entity.name);
+                return;
+            }
 
-        // compare hit roll with enemy armorClass to determine hit/miss
-        if (hit_roll >= enemy->armorClass) {
-            // successful hit → roll damage and apply it to enemy HP
-            int damage = combat_rng(player->damageMin, player->damageMax);
-            enemy->currentHP -= damage;
-            printf("You hit the enemy for %d damage!\n", damage);
-        } else {
-            // if the hit roll is lower than enemy armorClass
-            printf("You miss!\n");
-        }
-    } 
-    else {
-        // handle heal action if user selects option 2
-        combat_heal(player);
+            int item = 0;
+            printInventory(player->inventory, player->inventoryCount);
+            printf("Item: ");
+            item = combat_get_userInt();
+            while (item < 1 || item > player->inventoryCount - 1) {
+                puts("Invalid item.");
+                item = combat_get_userInt();
+            }
+
+            useItem(player, item);
+
+            return;
+
+        case 3:
+            printInventory(player->inventory, player->inventoryCount);
+            combat_playerTurn(player, enemy);
+            return;
     }
 }
 
@@ -132,24 +138,12 @@ Additional notes:
 - Does not require user input, only prints outcomes
 - Uses combat_rng() for both hit chance and damage amount
 */
-void combat_enemyTurn(Entity *enemy, Entity *player) {
+void combat_enemyTurn(CombatEntity *enemy, Player *player) {
     // display turn header for clarity
     printf("\n=== Enemy Turn ===\n");
 
-    // enemy rolls to determine if attack hits
-    int hit_roll = combat_rng(1, 20);
-    printf("Enemy rolls a %d to hit.\n", hit_roll);
-
-    // compare hit roll with player's armorClass
-    if (hit_roll >= player->armorClass) {
-        // successful hit; roll damage and apply to player HP
-        int damage = combat_rng(enemy->damageMin, enemy->damageMax);
-        player->currentHP -= damage;
-        printf("Enemy hits you for %d damage!\n", damage);
-    } else {
-        // enemy misses if roll is too low
-        printf("Enemy misses!\n");
-    }
+    attack(*enemy, &player->c_entity);
+    return;
 }
 
 /*
@@ -164,26 +158,30 @@ Additional notes:
 - Returns immediately once a win/lose condition is met
 - This method ties together every other combat I/O function
 */
-void combat_run(Entity *player, Entity *enemy) {
+void combat_run(Player player, CombatEntity enemy) {
+    printf("A %s appeared!\n", enemy.entity.name);
+    bool turn = rand() % 2; // 0 = player, 1 = enemy
     // continue looping while both player and enemy are alive
-    while (player->currentHP > 0 && enemy->currentHP > 0) {
-
-        // process the player's full turn (attack or heal)
-        combat_playerTurn(player, enemy);
-
-        // check if enemy is defeated after player turn
-        if (enemy->currentHP <= 0) {
-            printf("\n=== You Win! ===\n");
-            return;
+    while (player.c_entity.entity.health > 0 && enemy.entity.health > 0) {
+        switch (turn) {
+            case 0:
+                // process the player's full turn (attack or heal)
+                combat_playerTurn(&player, &enemy);
+                turn = !turn;
+                break;
+            case 1:
+                // process the enemy's turn
+                combat_enemyTurn(&enemy, &player);
+                turn = !turn;
+                break;
         }
+    }
 
-        // process the enemy's turn
-        combat_enemyTurn(enemy, player);
-
-        // check if player is defeated after enemy turn
-        if (player->currentHP <= 0) {
-            printf("\n=== You Lose! ===\n");
-            return;
-        }
+    if (enemy.entity.health <= 0) {
+        printf("\n=== You Win! ===\n");
+        return;
+    } else {
+        printf("\n=== You Lose! ===\n");
+        return;
     }
 }
