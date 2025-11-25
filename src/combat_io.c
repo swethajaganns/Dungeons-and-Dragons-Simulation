@@ -1,7 +1,6 @@
 #include <stdlib.h>
 #include <stdio.h>
-#include "combat_io.h"
-#include "entity.h"
+#include "entities.h"
 
 /*
 Helper method clear_input_buffer() created to 
@@ -77,38 +76,6 @@ hit rolls, damage rolls, and healing actions.
 int combat_rng(int min, int max) {
     int gen_val = rand() % (max - min + 1) + min;
     return gen_val;
-}
-
-/*
-Method combat_heal() handles the player's heal action. 
-Reduces healsLeft, restores a random amount of health, 
-ensures HP does not exceed max HP, and prints updated values.
-
-This method also prevents healing when no items remain and 
-uses combat_rng() to calculate a random healing amount based on 
-defined min/max healing values for the player.
-*/
-void combat_heal(Entity *player) {
-    // display message if player does not have healing items left
-    if (player->healsLeft <= 0) {
-        printf("You cannot heal anymore!\n");
-        return;
-    }
-    
-    // assign random values using method combat_rng() for player's 
-    // min healing (healMin) and max healing (healMax)
-    int heal_amt = combat_rng(player->healMin, player->healMax);
-    // update player's HP by adding healing amount
-    player->currentHP += heal_amt;
-
-    // ensure the player's HP does not exceed the maximum HP allowed
-    if (player->currentHP > player->maxHP) player->currentHP = player->maxHP;
-
-    // reduce the number of heals left after performing the heal action
-    player->healsLeft--;
-
-    // display the amount healed and player's new HP after healing
-    printf("You healed for %d HP. \nCurrent HP: %d\n", heal_amt, player->currentHP);
 }
 
 /*
