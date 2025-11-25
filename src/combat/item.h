@@ -1,3 +1,6 @@
+#ifndef ITEM_H
+#define ITEM_H
+
 #define NAMELENGTH 100
 
 typedef enum {
@@ -14,15 +17,19 @@ typedef struct {
 typedef struct {
   Item item;
   int defence;
-} Item_armor;
+} ArmorItem;
 
 typedef struct {
   Item item;
   int damage;
-} Item_tool;
+} ToolItem;
 
 /* General items */
 typedef struct {
   Item item;
   int healing;
-} Item_healing;
+} HealingItem;
+
+void printInventory(HealingItem inventory[], int *invCount);
+
+#endif

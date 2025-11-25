@@ -1,6 +1,7 @@
-#include "item.h"
+#ifndef ENTITY_H
+#define ENTITY_H
 
-#define NAMELENGTH 100
+#include "item.h"
 
 #define INVENTORY_SIZE 5
 
@@ -13,11 +14,14 @@ typedef struct {
   EntityType type;
   char name[NAMELENGTH+1];
   int health;
-  Item_tool weapon;
-  Item_armor armor;
+  ToolItem weapon;
+  ArmorItem armor;
 } Entity;
 
 typedef struct {
   Entity entity;
-  Item inventory[INVENTORY_SIZE];
+  HealingItem inventory[INVENTORY_SIZE];
+  int inventoryCount;
 } Player;
+
+#endif

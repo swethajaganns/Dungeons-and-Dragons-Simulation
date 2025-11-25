@@ -12,33 +12,25 @@ void attack(Entity attacker, Entity *recipient) {
     return;
   }
   int damage = (rand() % attacker.weapon.damage) + 1;
-  recipient->health -= attacker.weapon.damage;
+  recipient->health -= damage;
 
   printf("%s dealt %d damage to %s using their %s!\n",
       attackerName, damage, recipientName, attacker.weapon.item.name);
   return;
 }
 
-void useItem(Player *player, Item *item) {
-  switch (item->type) {
-    case HEALING:
-      Item_healing *healingItem = (Item_healing*)item;
-      player->entity.health += healingItem->healing;
-      printf("You regained %d health from the %s!\n", healingItem->healing, healingItem->item.name);
-      break;
-    default:
-      printf("The %s doesn't seem to do much.", healingItem->item.name);
-      break;
+void useItem(Player *player, int index) {
+  if (index < 0 || index >= player->inventoryCount) {
+    printf("Invalid item.\n");
+    return;
+  }
+  HealingItem *healingItem = &player->inventory[index];
+  printf("Used %s and regained %d health!", healingItem->item.name, healingItem->healing);
+
+  player->entity.health += healingItem->healing;
+  for (int i = index; i < player->inventoryCount - 1; i++) {
+    player->inventory[i] = player->inventory[i + 1];
   }
 
-  return;
-}
-
-void printInventory(Player player) {
-  int inventoryLength = sizeof(player.inventory) / sizeof(player.inventory[0]);
-  puts("-----Inventory-----");
-  for (int i = 0; i < inventoryLength; i++) {
-    printf("%d. %s\n", i + 1, player.inventory[i]);
-  }
-  return;
+  player->inventoryCount--;
 }
