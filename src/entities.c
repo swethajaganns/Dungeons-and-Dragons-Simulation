@@ -1,0 +1,74 @@
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+#include "entities.h"
+
+Entity createEntity(char *name, EntityType type, int health) {
+  Entity entity;
+  if (strlen(name) > NAMELENGTH || strlen(name) <= 0) {
+    fprintf(stderr, "Invalid name\n");
+    entity = (Entity){type, '\0', health};
+    return entity;
+  }
+
+  entity.type = type;
+  strcpy(entity.name, name);
+  entity.health = health;
+  return entity;
+}
+
+CombatEntity createCEntity(Entity entity, ToolItem weapon, ArmorItem armor) {
+  CombatEntity c_entity;
+  c_entity = (CombatEntity){entity, weapon, armor};
+  return c_entity;
+}
+
+Player createPlayer(CombatEntity c_entity, HealingItem inventory[], int inventoryCount) {
+  Player player;
+  player.c_entity = c_entity;
+  if (inventoryCount >= INVENTORY_SIZE) {
+    fprintf(stderr, "Invalid inventory size\n");
+    player.inventoryCount = -1;
+    return player;
+  }
+
+  player.inventoryCount = inventoryCount;
+  for (int i = 0; i < inventoryCount; i++) {
+    player.inventory[i] = inventory[i];
+  }
+
+  return player;
+}
+
+void attack(CombatEntity attacker, CombatEntity *recipient) {
+
+  int atk = (rand() % 20) + 1;
+  printf("%s attacks %s with their %s\n",
+      attacker.entity.name, recipient->entity.name, attacker.weapon.item.name);
+  if (atk <= recipient->armor.defence) {
+    puts("The attack missed!");
+    return;
+  }
+  int damage = (rand() % attacker.weapon.damage) + 1;
+  recipient->entity.health -= damage;
+
+  printf("%s dealt %d damage to %s using their %s!\n",
+      attacker.entity.name, damage, recipient->entity.name, attacker.weapon.item.name);
+  return;
+}
+
+void useItem(Player *player, int index) {
+  if (index < 0 || index >= player->inventoryCount) {
+    puts("Invalid item");
+    return;
+  }
+  HealingItem *healingItem = &player->inventory[index];
+  printf("Used %s and regained %d health!", healingItem->item.name, healingItem->healing);
+
+  player->c_entity.entity.health += healingItem->healing;
+  for (int i = index; i < player->inventoryCount - 1; i++) {
+    player->inventory[i] = player->inventory[i + 1];
+  }
+
+  player->inventoryCount--;
+}

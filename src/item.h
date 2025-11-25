@@ -30,6 +30,14 @@ typedef struct {
   int healing;
 } HealingItem;
 
+Item createItem(char *name, ItemType type);
+
+ToolItem createTool(Item item, int damage);
+
+ArmorItem createArmor(Item item, int defence);
+
+HealingItem createHealing(Item item, int healing);
+
 void printInventory(HealingItem inventory[], int *invCount);
 
 #endif
