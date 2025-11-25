@@ -1,9 +1,12 @@
-# Ignore compiled files
+# Build artifacts
 *.o
 game
 
-# Ignore backup files
-*~
+# Coverage / reports
+*.gcda
+*.gcno
+coverage*
+*.html
 
-# Ignore build folders (if any)
-build/
+# Backup/editor junk
+*~

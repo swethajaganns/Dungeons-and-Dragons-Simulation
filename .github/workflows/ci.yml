@@ -1,0 +1,38 @@
+name: Build, Test, and Coverage
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build_test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Install tools
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y lcov gcovr
+
+    - name: Build with coverage flags
+      run: |
+        make clean
+        make CFLAGS="-Wall -Wextra -std=c11 --coverage"
+
+    - name: Run basic test (--help)
+      run: |
+        echo "Running basic Increment 1 test"
+        ./game --help
+
+    - name: Generate coverage report
+      run: |
+        gcovr -r . --html --html-details -o coverage.html || echo "gcovr failed"
+
+    - name: Upload coverage report
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage-report
+        path: coverage.html
