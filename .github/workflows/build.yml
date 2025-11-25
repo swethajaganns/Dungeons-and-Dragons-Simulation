@@ -1,0 +1,20 @@
+name: CI - Build D&D Game
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Build
+      run: make
+    
+    - name: Upload binary
+      uses: actions/upload-artifact@v4
+      with:
+        name: D&D Combat Game
+        path: ./src/dndgame
