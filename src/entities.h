@@ -28,7 +28,7 @@ typedef struct {
   int inventoryCount;
 } Player;
 
-Entity createEntity(char name[], EntityType type, int health);
+Entity createEntity(char *name, EntityType type, int health);
 
 CombatEntity createCEntity(Entity entity, ToolItem weapon, ArmorItem armor);
 
