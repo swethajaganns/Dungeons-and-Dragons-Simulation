@@ -111,10 +111,6 @@ void combat_playerTurn(Player *player, CombatEntity *enemy) {
             printInventory(player->inventory, player->inventoryCount);
             printf("Item: ");
             item = combat_get_userInt();
-            while (item < 1 || item > player->inventoryCount - 1) {
-                puts("Invalid item.");
-                item = combat_get_userInt();
-            }
 
             useItem(player, item);
 
@@ -158,26 +154,26 @@ Additional notes:
 - Returns immediately once a win/lose condition is met
 - This method ties together every other combat I/O function
 */
-void combat_run(Player player, CombatEntity enemy) {
-    printf("A %s appeared!\n", enemy.entity.name);
+void combat_run(Player *player, CombatEntity *enemy) {
+    printf("A %s appeared!\n", enemy->entity.name);
     bool turn = rand() % 2; // 0 = player, 1 = enemy
     // continue looping while both player and enemy are alive
-    while (player.c_entity.entity.health > 0 && enemy.entity.health > 0) {
+    while (player->c_entity.entity.health > 0 && enemy->entity.health > 0) {
         switch (turn) {
             case 0:
                 // process the player's full turn (attack or heal)
-                combat_playerTurn(&player, &enemy);
+                combat_playerTurn(player, enemy);
                 turn = !turn;
                 break;
             case 1:
                 // process the enemy's turn
-                combat_enemyTurn(&enemy, &player);
+                combat_enemyTurn(enemy, player);
                 turn = !turn;
                 break;
         }
     }
 
-    if (enemy.entity.health <= 0) {
+    if (enemy->entity.health <= 0) {
         printf("\n=== You Win! ===\n");
         return;
     } else {
