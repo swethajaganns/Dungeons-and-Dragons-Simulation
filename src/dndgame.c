@@ -3,7 +3,7 @@
 #include <time.h>
 #include "entities.h"
 #include "item.h"
-#include "combat.h"
+#include "combat_io.h"
 
 int main() {
   srand(time(NULL));
@@ -22,5 +22,6 @@ int main() {
   Entity orc_entity = createEntity("Orc", ENEMY, 10);
   CombatEntity orc = createCEntity(orc_entity, sword, plate);
 
-  combat(player, orc);
+  combat_run(player, orc);
+  return EXIT_SUCCESS;
 }
