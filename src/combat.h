@@ -3,6 +3,6 @@
 
 #include "entities.h"
 
-void combat(Player player, CombatEntity enemy);
+void combat(Player *player, CombatEntity *enemy);
 
 #endif

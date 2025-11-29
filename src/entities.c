@@ -59,7 +59,7 @@ void attack(CombatEntity attacker, CombatEntity *recipient) {
 
 void useItem(Player *player, int item) {
   int index = item - 1;
-  if (index < 0 || index > player->inventoryCount) {
+  if (index < 0 || index >= player->inventoryCount) {
     printf("%s looked for an item in the wrong place.\n", player->c_entity.entity.name);
     return;
   }
