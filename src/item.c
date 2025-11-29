@@ -29,32 +29,58 @@ ArmorItem createArmor(Item item, int defence) {
   return armor;
 }
 
-HealingItem createHealing(Item item, int healing) {
-  HealingItem healingItem;
-  healingItem = (HealingItem){item, healing};
+/* HealingItem *createHealing(int id) {
+  HealingItem *healingItem = malloc(sizeof(HealingItem));
+  healingItem = createItem(id);
   return healingItem;
-}
+} */
 
-void printInventory(HealingItem inventory[], int inventoryCount) {
+void printInventory(Item *inventory[], int inventoryCount) {
   puts("-----Inventory-----");
   for (int i = 0; i < INVENTORY_SIZE; i++) {
     if (i > inventoryCount - 1) {
       printf("%d. \n", i + 1);
     } else {
-      printf("%d. %s\n", i + 1, inventory[i].item.name);
+      printf("%d. %s\n", i + 1, inventory[i]->name);
     }
   }
   
   return;
 }
 
-void addItem(Player *player, HealingItem item) {
-  if (player->inventoryCount >= INVENTORY_SIZE) {
-    printf("Inventory full.");
-    return;
+Item *createItem2(int id) {
+  FILE *items = fopen("./data/items.txt", "r");
+  if (items == NULL) {
+    return NULL;
   }
 
-  player->inventory[player->inventoryCount] = item;
-  player->inventoryCount++;
-  return;
+  int currentId;
+  while (fscanf(items, "%d,", &currentId) != -1) {
+    if (currentId == id) {
+      char name[NAMELENGTH];
+      int type;
+      fscanf(items, "%[^,],%d,", name, &type);
+
+      Item item;
+      item.type = type;
+      strcpy(item.name, name);
+
+      switch (type) {
+        case 0:
+          break;
+        case 1:
+          int healing;
+          fscanf(items, "%d", &healing);
+
+          HealingItem *healingItem = malloc(sizeof(HealingItem));
+          healingItem->item = item;
+          healingItem->healing = healing;
+          fclose(items);
+          return (Item*)healingItem;
+      }
+    }
+  }
+
+  fclose(items);
+  return NULL;
 }

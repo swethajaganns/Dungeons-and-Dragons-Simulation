@@ -32,12 +32,12 @@ typedef struct {
 
 Item createItem(char *name, ItemType type);
 
+Item *createItem2(int id);
+
 ToolItem createTool(Item item, int damage);
 
 ArmorItem createArmor(Item item, int defence);
 
-HealingItem createHealing(Item item, int healing);
-
-void printInventory(HealingItem inventory[], int invCount);
+void printInventory(Item *inventory[], int invCount);
 
 #endif

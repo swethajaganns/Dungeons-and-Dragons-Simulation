@@ -23,19 +23,10 @@ CombatEntity createCEntity(Entity entity, ToolItem weapon, ArmorItem armor) {
   return c_entity;
 }
 
-Player createPlayer(CombatEntity c_entity, HealingItem inventory[], int inventoryCount) {
+Player createPlayer(CombatEntity c_entity) {
   Player player;
   player.c_entity = c_entity;
-  if (inventoryCount > INVENTORY_SIZE) {
-    fprintf(stderr, "Invalid inventory size\n");
-    player.inventoryCount = -1;
-    return player;
-  }
-
-  player.inventoryCount = inventoryCount;
-  for (int i = 0; i < inventoryCount; i++) {
-    player.inventory[i] = inventory[i];
-  }
+  player.inventoryCount = 0;
 
   return player;
 }
@@ -63,13 +54,30 @@ void useItem(Player *player, int item) {
     printf("%s looked for an item in the wrong place.\n", player->c_entity.entity.name);
     return;
   }
-  HealingItem healingItem = player->inventory[index];
-  printf("Used %s and regained %d health!\n", healingItem.item.name, healingItem.healing);
 
-  player->c_entity.entity.health += healingItem.healing;
+  Item *selectedItem = player->inventory[index];
+  switch (selectedItem->type) {
+    case HEALING:
+      HealingItem *healingItem = (HealingItem*)selectedItem;
+      printf("Used %s and regained %d health!\n", healingItem->item.name, healingItem->healing);
+      player->c_entity.entity.health += healingItem->healing;
+      break;
+  }
+
   for (int i = index; i < player->inventoryCount; i++) {
     player->inventory[i] = player->inventory[i + 1];
   }
 
   player->inventoryCount--;
+}
+
+void addItem(Player *player, Item *item) {
+  if (player->inventoryCount >= INVENTORY_SIZE) {
+    printf("Inventory full.");
+    return;
+  }
+
+  player->inventory[player->inventoryCount] = item;
+  player->inventoryCount++;
+  return;
 }

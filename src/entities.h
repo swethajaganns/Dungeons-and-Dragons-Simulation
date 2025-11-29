@@ -24,7 +24,7 @@ typedef struct {
 
 typedef struct {
   CombatEntity c_entity;
-  HealingItem inventory[INVENTORY_SIZE];
+  Item *inventory[INVENTORY_SIZE];
   int inventoryCount;
 } Player;
 
@@ -32,10 +32,12 @@ Entity createEntity(char *name, EntityType type, int health);
 
 CombatEntity createCEntity(Entity entity, ToolItem weapon, ArmorItem armor);
 
-Player createPlayer(CombatEntity c_entity, HealingItem inventory[], int inventoryCount);
+Player createPlayer(CombatEntity c_entity);
 
 void useItem(Player *player, int index);
 
 void attack(CombatEntity attacker, CombatEntity *recipient);
+
+void addItem(Player *player, Item *item);
 
 #endif
