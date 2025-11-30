@@ -13,7 +13,6 @@ Item *createItem(int id) {
 
   int currentId;
   while (fscanf(items, "%d", &currentId) != EOF) {
-    printf("Requested: %d | Current: %d\n", id, currentId);
     if (currentId == id) {
       char name[NAMELENGTH];
       int type_int;
@@ -85,11 +84,19 @@ ItemType getType(int type_int) {
 void printInventory(Item *inventory[], int inventoryCount) {
   puts("-----Inventory-----");
   for (int i = 0; i < INVENTORY_SIZE; i++) {
-    if (i > inventoryCount - 1) {
-      printf("%d. \n", i + 1);
-    } else {
-      printf("%d. %s\n", i + 1, inventory[i]->name);
+    printf("%d. ", i + 1);
+    if (i <= inventoryCount - 1) {
+      for (int c = 0; c < strlen(inventory[i]->name); c++)  {
+        char item_c = inventory[i]->name[c];
+        if (item_c == '$') {
+          putchar(' ');
+        } else {
+          putchar(item_c);
+        }
+      }
     }
+
+    puts("");
   }
   
   return;

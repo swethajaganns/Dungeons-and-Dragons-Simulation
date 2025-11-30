@@ -18,14 +18,14 @@ int main(int argc, char *argv[]) {
 
   srand(time(NULL));
   
-  Item *sword = createItem(1);
-  Item *plate = createItem(2);
-  Item *soup = createItem(0);
+  Item *sword = createItem(200);
+  Item *plate = createItem(300);
+  Item *dog_residue = createItem(103);
 
   Entity player_entity = createEntity("Player", PLAYER, 20);
   CombatEntity player_combat = createCEntity(player_entity, (ToolItem*)sword, (ArmorItem*)plate);
   Player player = createPlayer(player_combat);
-  addItem(&player, soup);
+  addItem(&player, dog_residue);
 
   Entity orc_entity = createEntity("Orc", ENEMY, 10);
   CombatEntity orc = createCEntity(orc_entity, (ToolItem*)sword, (ArmorItem*)plate);
