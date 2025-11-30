@@ -17,11 +17,13 @@ typedef struct {
 /* Equipment */
 typedef struct {
   Item item;
+  int cost;
   int defence;
 } ArmorItem;
 
 typedef struct {
   Item item;
+  int cost;
   int damage;
 } ToolItem;
 
@@ -34,5 +36,9 @@ typedef struct {
 Item *createItem(int id);
 
 void printInventory(Item *inventory[], int invCount);
+
+void printItem(Item *item);
+
+void clearInventory(Item *inventory[], int inventoryCount);
 
 #endif

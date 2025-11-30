@@ -5,6 +5,7 @@
 
 ItemType getType(int type_int);
 
+/* Format: ID name type [data] */
 Item *createItem(int id) {
   FILE *items = fopen("./data/items.txt", "r");
   if (items == NULL) {
@@ -23,25 +24,30 @@ Item *createItem(int id) {
       item.type = getType(type_int);
       strcpy(item.name, name);
       switch (item.type) {
+        // data format: cost damage
         case TOOL:
-          int damage;
+          int damage, cost;
+          fscanf(items, "%d", &cost);
           fscanf(items, "%d", &damage);
 
           ToolItem *toolItem = malloc(sizeof(ToolItem));
           toolItem->item = item;
+          toolItem->cost = cost;
           toolItem->damage = damage;
           fclose(items);
           return (Item*)toolItem;
-          
+        // data format: cost damage
         case ARMOR:
           int defence;
+          fscanf(items, "%d", &cost);
           fscanf(items, "%d", &defence);
 
           ArmorItem *armorItem = malloc(sizeof(ArmorItem));
           armorItem->item = item;
+          armorItem->cost = cost;
           armorItem->defence = defence;
           return (Item*)armorItem;
-
+        // data format: healing
         case HEALING:
           int healing;
           fscanf(items, "%d", &healing);
@@ -86,18 +92,30 @@ void printInventory(Item *inventory[], int inventoryCount) {
   for (int i = 0; i < INVENTORY_SIZE; i++) {
     printf("%d. ", i + 1);
     if (i <= inventoryCount - 1) {
-      for (int c = 0; c < strlen(inventory[i]->name); c++)  {
-        char item_c = inventory[i]->name[c];
-        if (item_c == '$') {
-          putchar(' ');
-        } else {
-          putchar(item_c);
-        }
-      }
+      printItem(inventory[i]);
     }
 
     puts("");
   }
   
+  return;
+}
+
+void printItem(Item *item) {
+  for (int i = 0; i < strlen(item->name); i++) {
+    char item_c = item->name[i];
+    if (item_c == '$') {
+      putchar(' ');
+    } else {
+      putchar(item_c);
+    }
+  }
+}
+
+void clearInventory(Item *inventory[], int inventoryCount) {
+  for (int i = 0; i < inventoryCount; i++) {
+    free(inventory[i]);
+  }
+
   return;
 }

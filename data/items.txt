@@ -5,5 +5,9 @@
 104 Bandage 2 5
 105 Nice$Cream 2 4
 106 Butterscotch$Pie 2 7
-200 Sword 0 10
-300 Plate 1 10
+200 Dagger 0 10 8
+201 Longsword 0 20 15
+202 Greataxe 0 30 20
+300 Leather 1 10 10
+301 Chainmail 1 20 12
+302 Plate 1 30 15

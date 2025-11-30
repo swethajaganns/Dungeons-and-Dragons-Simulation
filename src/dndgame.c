@@ -17,20 +17,25 @@ int main(int argc, char *argv[]) {
   }
 
   srand(time(NULL));
-  
-  Item *sword = createItem(200);
-  Item *plate = createItem(300);
-  Item *dog_residue = createItem(103);
 
   Entity player_entity = createEntity("Player", PLAYER, 20);
-  CombatEntity player_combat = createCEntity(player_entity, (ToolItem*)sword, (ArmorItem*)plate);
+  CombatEntity player_combat;
+  player_combat.entity = player_entity;
   Player player = createPlayer(player_combat);
-  addItem(&player, dog_residue);
 
+  int startingWealth = 40;
+  shop(&player, startingWealth);
+
+  Item *sword = createItem(201);
+  Item *plate = createItem(301);
   Entity orc_entity = createEntity("Orc", ENEMY, 10);
   CombatEntity orc = createCEntity(orc_entity, (ToolItem*)sword, (ArmorItem*)plate);
 
   combat(&player, &orc);
+
+  clearInventory(player.inventory, player.inventoryCount);
+  freeCombatEntity(&player_combat);
+  freeCombatEntity(&orc);
 
   return EXIT_SUCCESS;
 }

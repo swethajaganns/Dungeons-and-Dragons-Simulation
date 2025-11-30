@@ -68,6 +68,7 @@ void useItem(Player *player, int item) {
     player->inventory[i] = player->inventory[i + 1];
   }
 
+  free(selectedItem);
   player->inventoryCount--;
 }
 
@@ -79,5 +80,11 @@ void addItem(Player *player, Item *item) {
 
   player->inventory[player->inventoryCount] = item;
   player->inventoryCount++;
+  return;
+}
+
+void freeCombatEntity(CombatEntity *c_entity) {
+  free(c_entity->armor);
+  free(c_entity->weapon);
   return;
 }

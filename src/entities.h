@@ -3,7 +3,7 @@
 
 #include "item.h"
 
-#define INVENTORY_SIZE 5
+#define INVENTORY_SIZE 6
 
 typedef enum {
   PLAYER,
@@ -39,5 +39,7 @@ void useItem(Player *player, int index);
 void attack(CombatEntity attacker, CombatEntity *recipient);
 
 void addItem(Player *player, Item *item);
+
+void freeCombatEntity(CombatEntity *c_entity);
 
 #endif

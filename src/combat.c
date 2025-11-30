@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include "entities.h"
+#include "item.h"
 
 /*
 Function getUserInput() is used to read valid input from 
@@ -23,7 +24,7 @@ int getUserInput() {
     while (result != 1) {
         if (result == -1) {
             fprintf(stderr, "\nEncountered unexpected EOF, exiting...\n");
-            exit(1);
+            return -1;
         }
         printf("Invalid input, please enter a valid number: ");
         
@@ -56,13 +57,18 @@ int getAction() {
     printf("Enter choice: "); 
 
     int user_choice = getUserInput();
+    if (user_choice == -1)
+        return -1;
 
     // validate input
     while (user_choice < 1 || user_choice > 3) {
         printf("Invalid choice. Enter 1-3: ");
         user_choice = getUserInput(); // get input again if initial input is determined invalid
+        if (user_choice == -1)
+            return -1;
         
     }
+
     return user_choice;
 }
 
@@ -85,6 +91,10 @@ void playerTurn(Player *player, CombatEntity *enemy) {
 
     // get and validate player's chosen action (attack or heal)
     int action = getAction();
+    if (action == -1) {
+        clearInventory(player->inventory, player->inventoryCount);
+        exit(1);
+    }
 
     // handle attack action
     switch (action) {
@@ -101,11 +111,19 @@ void playerTurn(Player *player, CombatEntity *enemy) {
             printInventory(player->inventory, player->inventoryCount);
             printf("Item: ");
             int item = getUserInput();
+            if (item == -1) {
+                clearInventory(player->inventory, player->inventoryCount);
+                exit(1);
+            }
 
             while (item < 1 || item > player->inventoryCount) {
                 printf("No item there.\n");
                 printf("Item: ");
                 item = getUserInput();
+                if (item == -1) {
+                    clearInventory(player->inventory, player->inventoryCount);
+                    exit(1);
+                }
             }
 
             useItem(player, item);
