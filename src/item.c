@@ -3,37 +3,84 @@
 #include <string.h>
 #include "entities.h"
 
-Item createItem(char *name, ItemType type) {
-  Item item;
-  if (strlen(name) > NAMELENGTH || strlen(name) <= 0) {
-    fprintf(stderr, "Invalid name\n");
-    item = (Item){'\0', type};
-    return item;
+ItemType getType(int type_int);
+
+Item *createItem(int id) {
+  FILE *items = fopen("./data/items.txt", "r");
+  if (items == NULL) {
+    return NULL;
   }
 
-  item.type = type;
-  strcpy(item.name, name);
-  
-  return item;
+  int currentId;
+  while (fscanf(items, "%d", &currentId) != EOF) {
+    printf("Requested: %d | Current: %d\n", id, currentId);
+    if (currentId == id) {
+      char name[NAMELENGTH];
+      int type_int;
+      fscanf(items, "%s", name);
+      fscanf(items, "%d", &type_int);
+
+      Item item;
+      item.type = getType(type_int);
+      strcpy(item.name, name);
+      switch (item.type) {
+        case TOOL:
+          int damage;
+          fscanf(items, "%d", &damage);
+
+          ToolItem *toolItem = malloc(sizeof(ToolItem));
+          toolItem->item = item;
+          toolItem->damage = damage;
+          fclose(items);
+          return (Item*)toolItem;
+          
+        case ARMOR:
+          int defence;
+          fscanf(items, "%d", &defence);
+
+          ArmorItem *armorItem = malloc(sizeof(ArmorItem));
+          armorItem->item = item;
+          armorItem->defence = defence;
+          return (Item*)armorItem;
+
+        case HEALING:
+          int healing;
+          fscanf(items, "%d", &healing);
+
+          HealingItem *healingItem = malloc(sizeof(HealingItem));
+          healingItem->item = item;
+          healingItem->healing = healing;
+          fclose(items);
+          return (Item*)healingItem;
+      }
+    }
+
+    int c = fgetc(items);
+    while (c != '\n' && c != EOF) {
+      c = fgetc(items);
+    }
+  }
+
+  fclose(items);
+  return NULL;
 }
 
-ToolItem createTool(Item item, int damage) {
-  ToolItem tool;
-  tool = (ToolItem){item, damage};
-  return tool;
-}
+ItemType getType(int type_int) {
+  ItemType type;
+  switch (type_int) {
+    case 0:
+      type = TOOL;
+      break;
+    case 1:
+      type = ARMOR;
+      break;
+    case 2:
+      type = HEALING;
+      break;
+  }
 
-ArmorItem createArmor(Item item, int defence) {
-  ArmorItem armor;
-  armor = (ArmorItem){item, defence};
-  return armor;
+  return type;
 }
-
-/* HealingItem *createHealing(int id) {
-  HealingItem *healingItem = malloc(sizeof(HealingItem));
-  healingItem = createItem(id);
-  return healingItem;
-} */
 
 void printInventory(Item *inventory[], int inventoryCount) {
   puts("-----Inventory-----");
@@ -46,41 +93,4 @@ void printInventory(Item *inventory[], int inventoryCount) {
   }
   
   return;
-}
-
-Item *createItem2(int id) {
-  FILE *items = fopen("./data/items.txt", "r");
-  if (items == NULL) {
-    return NULL;
-  }
-
-  int currentId;
-  while (fscanf(items, "%d,", &currentId) != -1) {
-    if (currentId == id) {
-      char name[NAMELENGTH];
-      int type;
-      fscanf(items, "%[^,],%d,", name, &type);
-
-      Item item;
-      item.type = type;
-      strcpy(item.name, name);
-
-      switch (type) {
-        case 0:
-          break;
-        case 1:
-          int healing;
-          fscanf(items, "%d", &healing);
-
-          HealingItem *healingItem = malloc(sizeof(HealingItem));
-          healingItem->item = item;
-          healingItem->healing = healing;
-          fclose(items);
-          return (Item*)healingItem;
-      }
-    }
-  }
-
-  fclose(items);
-  return NULL;
 }

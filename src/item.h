@@ -4,7 +4,8 @@
 #define NAMELENGTH 100
 
 typedef enum {
-  EQUIPMENT,
+  TOOL,
+  ARMOR,
   HEALING
 } ItemType;
 
@@ -30,13 +31,7 @@ typedef struct {
   int healing;
 } HealingItem;
 
-Item createItem(char *name, ItemType type);
-
-Item *createItem2(int id);
-
-ToolItem createTool(Item item, int damage);
-
-ArmorItem createArmor(Item item, int defence);
+Item *createItem(int id);
 
 void printInventory(Item *inventory[], int invCount);
 

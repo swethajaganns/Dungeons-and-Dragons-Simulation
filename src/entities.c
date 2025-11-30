@@ -17,7 +17,7 @@ Entity createEntity(char *name, EntityType type, int health) {
   return entity;
 }
 
-CombatEntity createCEntity(Entity entity, ToolItem weapon, ArmorItem armor) {
+CombatEntity createCEntity(Entity entity, ToolItem *weapon, ArmorItem *armor) {
   CombatEntity c_entity;
   c_entity = (CombatEntity){entity, weapon, armor};
   return c_entity;
@@ -35,16 +35,16 @@ void attack(CombatEntity attacker, CombatEntity *recipient) {
 
   int atk = (rand() % 20) + 1;
   printf("%s attacks %s with their %s\n",
-      attacker.entity.name, recipient->entity.name, attacker.weapon.item.name);
-  if (atk <= recipient->armor.defence) {
+      attacker.entity.name, recipient->entity.name, attacker.weapon->item.name);
+  if (atk <= recipient->armor->defence) {
     puts("The attack missed!");
     return;
   }
-  int damage = (rand() % attacker.weapon.damage) + 1;
+  int damage = (rand() % attacker.weapon->damage) + 1;
   recipient->entity.health -= damage;
 
   printf("%s dealt %d damage to %s using their %s!\n",
-      attacker.entity.name, damage, recipient->entity.name, attacker.weapon.item.name);
+      attacker.entity.name, damage, recipient->entity.name, attacker.weapon->item.name);
   return;
 }
 

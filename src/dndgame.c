@@ -7,22 +7,20 @@
 
 int main() {
   srand(time(NULL));
-
-  Item sword_item = createItem("Sword", EQUIPMENT);
-  Item plate_item = createItem("Plate", EQUIPMENT);
-  ToolItem sword = createTool(sword_item, 10);
-  ArmorItem plate = createArmor(plate_item, 10);
-
-  Item *soup = createItem2(0);
+  
+  Item *sword = createItem(1);
+  Item *plate = createItem(2);
+  Item *soup = createItem(0);
 
   Entity player_entity = createEntity("Player", PLAYER, 20);
-  CombatEntity player_combat = createCEntity(player_entity, sword, plate);
+  CombatEntity player_combat = createCEntity(player_entity, (ToolItem*)sword, (ArmorItem*)plate);
   Player player = createPlayer(player_combat);
   addItem(&player, soup);
 
   Entity orc_entity = createEntity("Orc", ENEMY, 10);
-  CombatEntity orc = createCEntity(orc_entity, sword, plate);
+  CombatEntity orc = createCEntity(orc_entity, (ToolItem*)sword, (ArmorItem*)plate);
 
   combat(&player, &orc);
+
   return EXIT_SUCCESS;
 }

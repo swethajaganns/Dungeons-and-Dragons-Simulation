@@ -18,8 +18,8 @@ typedef struct {
 
 typedef struct {
   Entity entity;
-  ToolItem weapon;
-  ArmorItem armor;
+  ToolItem *weapon;
+  ArmorItem *armor;
 } CombatEntity;
 
 typedef struct {
@@ -30,7 +30,7 @@ typedef struct {
 
 Entity createEntity(char *name, EntityType type, int health);
 
-CombatEntity createCEntity(Entity entity, ToolItem weapon, ArmorItem armor);
+CombatEntity createCEntity(Entity entity, ToolItem *weapon, ArmorItem *armor);
 
 Player createPlayer(CombatEntity c_entity);
 
