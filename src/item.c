@@ -3,7 +3,7 @@
 #include <string.h>
 #include "entities.h"
 
-ItemType getType(int type_int);
+ItemType getItemType(int type_int);
 
 /* Format: ID name type [data] */
 Item *createItem(int id) {
@@ -21,7 +21,7 @@ Item *createItem(int id) {
       fscanf(items, "%d", &type_int);
 
       Item item;
-      item.type = getType(type_int);
+      item.type = getItemType(type_int);
       strcpy(item.name, name);
       switch (item.type) {
         // data format: cost damage
@@ -70,7 +70,7 @@ Item *createItem(int id) {
   return NULL;
 }
 
-ItemType getType(int type_int) {
+ItemType getItemType(int type_int) {
   ItemType type;
   switch (type_int) {
     case 0:

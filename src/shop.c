@@ -17,6 +17,11 @@ int get_valid_int() {
 
     // If scanf fails (user typed letters/blank/etc.)
     while (result != 1) {
+        if (result == EOF) {
+            fprintf(stderr, "\nEncountered unexpected EOF, exiting...\n");
+            return -1;
+        }
+
         printf("Invalid input. Please enter a number: ");
 
         // Clear invalid input from buffer
@@ -46,17 +51,16 @@ ToolItem *shop_choose_weapon(ToolItem *options[], int numberOfOptions, int *weal
         printf("%d. %s | %d damage | %d gold\n",
             i + 1, options[i]->item.name, options[i]->damage, options[i]->cost);
     }
-    printf("Enter choice: ");
 
+    printf("Enter choice: ");
     int choice = get_valid_int();
 
     while (choice < 1 || choice > numberOfOptions || options[choice - 1]->cost > *wealth) {
         if (choice == -1) {
-            fprintf(stderr, "\nEncountered unexpected EOF, exiting...\n");
             return NULL;
         }
 
-        if (options[choice - 1]->cost > *wealth) {
+        if (choice > 1 && choice <= numberOfOptions && options[choice - 1]->cost > *wealth) {
             printf("Not enough gold.\n");
         } else {
             printf("Invalid choice.\n");
@@ -83,17 +87,16 @@ ArmorItem *shop_choose_armor(ArmorItem *options[], int numberOfOptions, int *wea
         printf("%d. %s | %d defence | %d gold\n",
             i + 1, options[i]->item.name, options[i]->defence, options[i]->cost);
     }
-    printf("Enter choice: ");
 
+    printf("Enter choice: ");
     int choice = get_valid_int();
 
     while (choice < 1 || choice > numberOfOptions || options[choice - 1]->cost > *wealth) {
         if (choice == -1) {
-            fprintf(stderr, "\nEncountered unexpected EOF, exiting...\n");
             return NULL;
         }
 
-        if (options[choice - 1]->cost > *wealth) {
+        if (choice > 1 && choice <= numberOfOptions && options[choice - 1]->cost > *wealth) {
             printf("Not enough gold.\n");
         } else {
             printf("Invalid choice.\n");
@@ -126,11 +129,10 @@ int shop_choose_healing(Player *player, int numberOfBundles,
 
     while (choice < 1 || choice > numberOfBundles || healingBundles[choice - 1][0] > *wealth) {
         if (choice == -1) {
-            fprintf(stderr, "\nEncountered unexpected EOF, exiting...\n");
             return -1;
         }
 
-        if (healingBundles[choice - 1][0] > *wealth) {
+        if (choice > 1 && choice <= numberOfBundles && healingBundles[choice - 1][0] > *wealth) {
             printf("Not enough gold.\n");
         } else {
             printf("Invalid choice.\n");
@@ -171,7 +173,7 @@ void shop(Player *player, int startingWealth) {
     }
 
     if (wealth < minimumCost) {
-        puts("Out of gold.");
+        puts("\nOut of gold.");
         return;
     }
 
@@ -197,13 +199,13 @@ void shop(Player *player, int startingWealth) {
     }
     
     if (wealth < minimumCost) {
-        puts("Out of gold.");
+        puts("\nOut of gold.");
         return;
     }
 
     printf("\nRemaining gold: %d\n", wealth);
     player->c_entity.armor = shop_choose_armor(armorOptions, ARMOR_OPTIONS, &wealth);
-    if (player->c_entity.weapon == NULL) {
+    if (player->c_entity.armor == NULL) {
         for (int i = 0; i < ARMOR_OPTIONS; i++) {
             free(armorOptions[i]);
         }
@@ -228,7 +230,7 @@ void shop(Player *player, int startingWealth) {
     }
     
     if (wealth < minimumCost) {
-        puts("Out of gold.");
+        puts("\nOut of gold.");
         return;
     }
 

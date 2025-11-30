@@ -6,6 +6,7 @@
 #define INVENTORY_SIZE 6
 
 typedef enum {
+  BASIC,
   PLAYER,
   ENEMY
 } EntityType;
@@ -13,6 +14,7 @@ typedef enum {
 typedef struct {
   EntityType type;
   char name[NAMELENGTH+1];
+  int maxHealth;
   int health;
 } Entity;
 
@@ -28,11 +30,11 @@ typedef struct {
   int inventoryCount;
 } Player;
 
-Entity createEntity(char *name, EntityType type, int health);
+Entity createEntity(int id);
 
 CombatEntity createCEntity(Entity entity, ToolItem *weapon, ArmorItem *armor);
 
-Player createPlayer(CombatEntity c_entity);
+Player createPlayer(char *name, int maxHealth, int startingWealth);
 
 void useItem(Player *player, int index);
 

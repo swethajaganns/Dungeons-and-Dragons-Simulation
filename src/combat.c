@@ -49,7 +49,7 @@ Additional notes:
 */
 int getAction() {
     // display menu & prompt for input
-    printf("\n=== Your Turn ===\n");
+    printf("\n========== Your Turn ==========\n");
     printf("Choose an action:\n");
     printf("1. Attack\n");
     printf("2. Use Item\n");
@@ -69,6 +69,7 @@ int getAction() {
         
     }
 
+    puts("");
     return user_choice;
 }
 
@@ -150,7 +151,7 @@ Additional notes:
 */
 void enemyTurn(CombatEntity *enemy, Player *player) {
     // display turn header for clarity
-    printf("\n=== Enemy Turn ===\n");
+    printf("\n========== Enemy Turn ==========\n");
 
     attack(*enemy, &player->c_entity);
     return;
@@ -168,11 +169,18 @@ Additional notes:
 - Returns immediately once a win/lose condition is met
 - This function ties together every other combat I/O function
 */
-void combat(Player *player, CombatEntity *enemy) {
-    printf("A %s appeared!\n", enemy->entity.name);
+int combat(Player *player, CombatEntity *enemy) {
+    printf("\nA %s appeared!\n", enemy->entity.name);
     bool turn = rand() % 2; // 0 = player, 1 = enemy
+    int startingTurn = turn;
+    int round = 1;
     // continue looping while both player and enemy are alive
     while (player->c_entity.entity.health > 0 && enemy->entity.health > 0) {
+        if (turn == startingTurn) {
+            printf("\n--------------------Round %d--------------------\n", round);
+            round++;
+        }
+
         switch (turn) {
             case 0:
                 // process the player's full turn (attack or heal)
@@ -189,9 +197,9 @@ void combat(Player *player, CombatEntity *enemy) {
 
     if (enemy->entity.health <= 0) {
         printf("\n=== You Win! ===\n");
-        return;
+        return 1;
     } else {
         printf("\n=== You Lose! ===\n");
-        return;
+        return 0;
     }
 }

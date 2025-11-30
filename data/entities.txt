@@ -1,0 +1,5 @@
+100 Orc 1 25
+101 Goblin 1 15
+102 Skeleton 1 20
+103 Zombie 1 30
+104 Troll 1 55

@@ -2,20 +2,9 @@
 #include <stdio.h>
 #include <string.h>
 #include "entities.h"
+#include "shop.h"
 
-Entity createEntity(char *name, EntityType type, int health) {
-  Entity entity;
-  if (strlen(name) > NAMELENGTH || strlen(name) <= 0) {
-    fprintf(stderr, "Invalid name\n");
-    entity = (Entity){type, '\0', health};
-    return entity;
-  }
-
-  entity.type = type;
-  strcpy(entity.name, name);
-  entity.health = health;
-  return entity;
-}
+EntityType getEntityType(int type_int);
 
 CombatEntity createCEntity(Entity entity, ToolItem *weapon, ArmorItem *armor) {
   CombatEntity c_entity;
@@ -23,10 +12,15 @@ CombatEntity createCEntity(Entity entity, ToolItem *weapon, ArmorItem *armor) {
   return c_entity;
 }
 
-Player createPlayer(CombatEntity c_entity) {
+Player createPlayer(char name[100], int maxHealth, int startingWealth) {
   Player player;
-  player.c_entity = c_entity;
+  player.c_entity.entity.type = PLAYER;
+  strcpy(player.c_entity.entity.name, name);
+  player.c_entity.entity.maxHealth = maxHealth;
+  player.c_entity.entity.health = maxHealth;
   player.inventoryCount = 0;
+
+  shop(&player, startingWealth);
 
   return player;
 }
@@ -59,7 +53,9 @@ void useItem(Player *player, int item) {
   switch (selectedItem->type) {
     case HEALING:
       HealingItem *healingItem = (HealingItem*)selectedItem;
-      printf("Used %s and regained %d health!\n", healingItem->item.name, healingItem->healing);
+      printf("Used ");
+      printItem((Item*)healingItem);
+      printf(" and regained %d health!\n", healingItem->healing);
       player->c_entity.entity.health += healingItem->healing;
       break;
   }
@@ -81,6 +77,58 @@ void addItem(Player *player, Item *item) {
   player->inventory[player->inventoryCount] = item;
   player->inventoryCount++;
   return;
+}
+
+/* Format: ID name type maxHealth */
+Entity createEntity(int id) {
+  FILE *entities = fopen("./data/entities.txt", "r");
+  if (entities == NULL) {
+    puts("Couldnt open entities file");
+    return (Entity){ENEMY, "\0", -1, -1};
+  }
+
+  int currentId;
+  while (fscanf(entities, "%d", &currentId) != EOF) {
+    if (currentId == id) {
+      char name[NAMELENGTH];
+      int type_int, maxHealth;
+      fscanf(entities, "%s", name);
+      fscanf(entities, "%d", &type_int);
+      fscanf(entities, "%d", &maxHealth);
+
+      Entity entity;
+      entity.type = getEntityType(type_int);
+      strcpy(entity.name, name);
+      entity.maxHealth = maxHealth;
+      entity.health = maxHealth;
+
+      fclose(entities);
+      return entity;
+    }
+
+    int c = fgetc(entities);
+    while (c != '\n' && c != EOF) {
+      c = fgetc(entities);
+    }
+  }
+
+  fclose(entities);
+  return (Entity){ENEMY, "\0", -1, -1};
+
+}
+
+EntityType getEntityType(int type_int) {
+  EntityType type;
+  switch (type_int) {
+    case 0:
+      type = BASIC;
+      break;
+    case 1:
+      type = ENEMY;
+      break;
+  }
+
+  return type;
 }
 
 void freeCombatEntity(CombatEntity *c_entity) {
