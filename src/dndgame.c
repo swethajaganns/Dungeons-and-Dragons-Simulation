@@ -1,9 +1,13 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <time.h>
+#include <string.h>
 #include "entities.h"
 #include "item.h"
 #include "combat.h"
+#include "shop.h"
+
+void print_help();
 
 int main(int argc, char *argv[]) {
   // Check for --help flag
@@ -29,4 +33,30 @@ int main(int argc, char *argv[]) {
   combat(&player, &orc);
 
   return EXIT_SUCCESS;
+}
+
+void print_help() {
+    printf("Dungeons & Dragons Combat Simulator – Increment 1\n");
+    printf("-------------------------------------------------\n");
+    printf("Usage: ./game [--help]\n\n");
+
+    printf("Components Included in Increment 1:\n\n");
+
+    printf("  Shop System (Parvini):\n");
+    printf("    - Displays shop menu\n");
+    printf("    - Collects user input\n");
+    printf("    - Validates input safely\n\n");
+
+    printf("  Shop Logic (Tianyu):\n");
+    printf("    - NOT implemented in Increment 1\n");
+    printf("    - Will assign stats in Increment 2\n\n");
+
+    printf("  Combat System (Jack + Swetha):\n");
+    printf("    - Placeholder only for Increment 1\n");
+    printf("    - Full combat in Increment 2\n\n");
+
+    printf("  Entity System:\n");
+    printf("    - Creates temporary Player and Enemy structs\n");
+    printf("    - Used to demonstrate end-to-end compilation\n\n");
+
 }
