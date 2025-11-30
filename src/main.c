@@ -1,9 +1,6 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
-#include "shop/shop.h"
-#include "entity/entity.h"
-#include "combat/combat.h"
-#include "items/items.h"
 
 // ---------------- HELP FLAG ----------------
 
@@ -37,23 +34,13 @@ void print_help() {
 
 int main(int argc, char *argv[]) {
 
-    // Check for --help flag
-    if (argc > 1 && strcmp(argv[1], "--help") == 0) {
-        print_help();
-        return 0;
-    }
-
-    int currency = 50;
+    int startingWealth = 50;
 
     // Display shop
     shop_display_menu(currency);
     int weapon_choice = shop_choose_weapon();
     int armor_choice  = shop_choose_armor();
     int heal_choice   = shop_choose_healing();
-
-    // Temporary entity creation for Increment 1
-    Entity player = create_temp_player();
-    Entity enemy  = create_temp_enemy();
 
     printf("\n--- Increment 1 Summary ---\n");
     printf("Shop choices collected:\n");

@@ -5,7 +5,13 @@
 #include "item.h"
 #include "combat.h"
 
-int main() {
+int main(int argc, char *argv[]) {
+  // Check for --help flag
+  if (argc > 1 && strcmp(argv[1], "--help") == 0) {
+    print_help();
+    return 0;
+  }
+
   srand(time(NULL));
   
   Item *sword = createItem(1);

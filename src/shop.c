@@ -27,9 +27,9 @@ int get_valid_int() {
     return value;
 }
 
-void shop_display_menu(int currency) {
+void shop_display_menu(int wealth) {
     printf("=== Welcome to the Shop ===\n");
-    printf("You have %d gold.\n", currency);
+    printf("You have %d gold.\n", wealth);
     printf("You must choose: weapon, armor, healing bundle.\n\n");
 }
 
@@ -82,5 +82,9 @@ int shop_choose_healing() {
     }
 
     return choice;
+}
+
+void shop() {
+
 }
 
