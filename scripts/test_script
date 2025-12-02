@@ -81,7 +81,7 @@ test() {
 }
 
 # testing --help flag
-test './dndgame --help' 0 '' 'Dungeons & Dragons Combat Game
+test './gametest --help' 0 '' 'Dungeons & Dragons Combat Game
 ------------------------------
 Usage: ./dndgame [--help]
 
