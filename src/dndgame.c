@@ -85,6 +85,6 @@ void print_help() {
           "  item varies from item to item, however in this game you will mostly have healing\n"
           "  items. These will allow you to regain a certain amount of health. Finally, viewing\n"
           "  your inventory allows you to see what items you have before using them, and does\n"
-          "  take up your turn.\n");
+          "  not take up your turn.\n");
   return;
 }
