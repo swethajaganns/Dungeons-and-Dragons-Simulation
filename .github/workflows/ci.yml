@@ -30,9 +30,9 @@ jobs:
     - name: Run Tests
       run: ./scripts/test_script > test_results.txt;
            gcov gametest-dndgame.c > gcov_results.txt;
-           gcov gametest-combat.c >> gcov_results.txt
-           gcov gametest-shop.c >> gcov_results.txt
-           gcov gametest-entities.c >> gcov_results.txt
+           gcov gametest-combat.c >> gcov_results.txt;
+           gcov gametest-shop.c >> gcov_results.txt;
+           gcov gametest-entities.c >> gcov_results.txt;
            gcov gametest-item.c >> gcov_results.txt
     
     - name: Upload Test Results
