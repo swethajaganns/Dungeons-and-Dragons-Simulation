@@ -55,9 +55,29 @@ void useItem(Player *player, int item) {
       HealingItem *healingItem = (HealingItem*)selectedItem;
       printf("Used ");
       printItem((Item*)healingItem);
-      printf(" and regained %d health!\n", healingItem->healing);
-      player->c_entity.entity.health += healingItem->healing;
+      
+      int healAmount = 0;
+      if (healingItem->healing + player->c_entity.entity.health >
+          player->c_entity.entity.maxHealth) {
+
+        healAmount = player->c_entity.entity.maxHealth - player->c_entity.entity.health;
+      } else {
+        healAmount = healingItem->healing;
+      }
+      
+      printf(" and regained %d health!", healAmount);
+      if (healAmount < healingItem->healing) {
+        puts(" (health maxed out)");
+      } else {
+        puts("");
+      }
+      
+      player->c_entity.entity.health += healAmount;
       break;
+    default:
+      printf("The ");
+      printItem(selectedItem);
+      printf(" doesn't seem to do much");
   }
 
   for (int i = index; i < player->inventoryCount; i++) {

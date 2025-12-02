@@ -1,13 +1,13 @@
-100 Soup 2 3
-101 Small$Healing$Potion 2 10
-102 Large$Healing$Potion 2 15
+100 Soup 2 6
+101 Small$Healing$Potion 2 15
+102 Large$Healing$Potion 2 20
 103 Dog$Residue 2 1
-104 Bandage 2 5
-105 Nice$Cream 2 4
-106 Butterscotch$Pie 2 7
+104 Bandage 2 12
+105 Nice$Cream 2 9
+106 Butterscotch$Pie 2 10
 200 Dagger 0 10 8
 201 Longsword 0 20 15
 202 Greataxe 0 30 20
-300 Leather 1 10 10
-301 Chainmail 1 20 12
-302 Plate 1 30 15
+300 Leather 1 10 8
+301 Chainmail 1 20 10
+302 Plate 1 30 12

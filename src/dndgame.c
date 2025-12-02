@@ -19,16 +19,13 @@ int main(int argc, char *argv[]) {
 
   srand(time(NULL));
 
-  Player player = createPlayer("Player", 20, 50);
-
-  int startingWealth = 50;
+  int startingWealth = 60;
+  Player player = createPlayer("Player", 20, startingWealth);
   
   CombatEntity enemy;
   int combatResult = 1;
-  int score = -1;
+  int score = 0;
   while (combatResult == 1) {
-    score++;
-
     Item *weapon;
     while (true) {
       weapon = createItem((rand() % 100) + 200);
@@ -54,6 +51,10 @@ int main(int argc, char *argv[]) {
     }
     
     combatResult = combat(&player, &enemy);
+    if (combatResult == 1) {
+      score++;
+    }
+
     printf("Enemies Defeated: %d\n", score);
   }
 
