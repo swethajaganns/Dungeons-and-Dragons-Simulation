@@ -102,7 +102,7 @@ How to play:
   item varies from item to item, however in this game you will mostly have healing
   items. These will allow you to regain a certain amount of health. Finally, viewing
   your inventory allows you to see what items you have before using them, and does
-  take up your turn.' ''
+  not take up your turn.' ''
 
 # return code
 exit $fails
