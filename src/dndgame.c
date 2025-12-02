@@ -14,7 +14,7 @@ int main(int argc, char *argv[]) {
   // Check for --help flag
   if (argc > 1 && strcmp(argv[1], "--help") == 0) {
     print_help();
-    return 0;
+    return EXIT_SUCCESS;
   }
 
   srand(time(NULL));
@@ -66,27 +66,25 @@ int main(int argc, char *argv[]) {
 }
 
 void print_help() {
-    printf("Dungeons & Dragons Combat Simulator – Increment 1\n");
-    printf("-------------------------------------------------\n");
-    printf("Usage: ./game [--help]\n\n");
-
-    printf("Components Included in Increment 1:\n\n");
-
-    printf("  Shop System (Parvini):\n");
-    printf("    - Displays shop menu\n");
-    printf("    - Collects user input\n");
-    printf("    - Validates input safely\n\n");
-
-    printf("  Shop Logic (Tianyu):\n");
-    printf("    - NOT implemented in Increment 1\n");
-    printf("    - Will assign stats in Increment 2\n\n");
-
-    printf("  Combat System (Jack + Swetha):\n");
-    printf("    - Placeholder only for Increment 1\n");
-    printf("    - Full combat in Increment 2\n\n");
-
-    printf("  Entity System:\n");
-    printf("    - Creates temporary Player and Enemy structs\n");
-    printf("    - Used to demonstrate end-to-end compilation\n\n");
-
+  printf("Dungeons & Dragons Combat Game\n"
+          "------------------------------\n"
+          "Usage: ./dndgame [--help]\n\n"
+          "How to play:\n"
+          "  Step 1 - Creating your character:\n"
+          "  At the beginning of the game you will be able to create your character by\n"
+          "  purchasing items from the shop. You start with 60 gold that can be distributed\n"
+          "  across a weapon, armor, and bundle of items. The corresponding menus will guide\n"
+          "  you through this process.\n\n"
+          "  Step 2 - Playing the game:\n"
+          "  After creating a character, you will face waves of enemies until you are defeated.\n"
+          "  Try to defeat as many enemies as you can to get a highscore! You will take turns,\n"
+          "  attempting to defeat the enemy until one of you has run out of health. 3 actions\n"
+          "  can be taken on your turn: attacking, using an item, and viewing your inventory.\n"
+          "  Attacking will use your chosen weapon to deal damage to the enemy. However, based\n"
+          "  on the armor the enemy is wearing, missing your attack is a possibility. Using an\n"
+          "  item varies from item to item, however in this game you will mostly have healing\n"
+          "  items. These will allow you to regain a certain amount of health. Finally, viewing\n"
+          "  your inventory allows you to see what items you have before using them, and does\n"
+          "  take up your turn.\n");
+  return;
 }
