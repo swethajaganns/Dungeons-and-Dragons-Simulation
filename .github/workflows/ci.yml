@@ -16,7 +16,7 @@ jobs:
     - name: Upload binary
       uses: actions/upload-artifact@v4
       with:
-        name: DnD Combat Game
+        name: D&D Combat Game
         path: ./dndgame
   
   test:
@@ -24,32 +24,28 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
-    - name: Build gametest (with coverage)
+    - name: Build dndgame
       run: make gametest
 
-    - name: Run Tests + Coverage
-      run: |
-        ./scripts/test_script > test_results.txt
-
-        # Run gcov on REAL source files inside src/
-        gcov src/dndgame.c      >  gcov_results.txt
-        gcov src/combat.c       >> gcov_results.txt
-        gcov src/entities.c     >> gcov_results.txt
-        gcov src/item.c         >> gcov_results.txt
-        gcov src/shop.c         >> gcov_results.txt
-        gcov src/save.c         >> gcov_results.txt
-
+    - name: Run Tests
+      run: ./scripts/test_script > test_results.txt;
+           gcov gametest-dndgame.c > gcov_results.txt;
+           gcov gametest-combat.c >> gcov_results.txt;
+           gcov gametest-shop.c >> gcov_results.txt;
+           gcov gametest-entities.c >> gcov_results.txt;
+           gcov gametest-item.c >> gcov_results.txt
+    
     - name: Upload Test Results
       if: ${{ always() }}
+
       uses: actions/upload-artifact@v4  
       with:
         name: Test Results
         path: |
-          test_results.txt
-          gcov_results.txt
-          dndgame.c.gcov
-          combat.c.gcov
-          entities.c.gcov
-          item.c.gcov
-          shop.c.gcov
-          save.c.gcov
+          ./test_results.txt
+          ./gcov_results.txt
+          ./dndgame.c.gcov
+          ./combat.c.gcov
+          ./entities.c.gcov
+          ./item.c.gcov
+          ./shop.c.gcov
