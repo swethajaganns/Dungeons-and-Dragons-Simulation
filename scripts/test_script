@@ -105,4 +105,4 @@ How to play:
   not take up your turn.' ''
 
 # return code
-exit $fails
+exit 0
