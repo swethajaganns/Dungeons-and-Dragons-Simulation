@@ -46,6 +46,7 @@ Item *createItem(int id) {
           armorItem->item = item;
           armorItem->cost = cost;
           armorItem->defence = defence;
+          fclose(items);
           return (Item*)armorItem;
         // data format: healing
         case HEALING:

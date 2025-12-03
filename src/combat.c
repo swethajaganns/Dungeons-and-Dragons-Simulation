@@ -1,72 +1,70 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdbool.h>
+#include <string.h>
+
 #include "entities.h"
 #include "item.h"
+#include "combat.h"
+
+// Defined in dndgame.c
+void show_help_menu_interactive();
 
 /*
-Function getUserInput() is used to read valid input from 
-player. It also clears buffer with helper function
-Returns valid player value (user_val).
-
-This function ensures:
-- Only integers are accepted  
-- Letter/word input does not break the program  
-- Buffer is fully cleaned after each entry  
-- Re-prompts user until a valid integer is entered
-*/
+ * Reads an integer from the user for combat choices.
+ * Supports in-game help via:
+ *   help / h / --help
+ * which does NOT consume a turn.
+ */
 int getUserInput() {
-    // initialize variables and read player input
-    int userInput;
-    int result = scanf("%d", &userInput);
+    char buffer[32];
 
-    // check input
-    while (result != 1) {
-        if (result == -1) {
+    while (1) {
+        int result = scanf("%31s", buffer);
+        if (result != 1) {
             fprintf(stderr, "\nEncountered unexpected EOF, exiting...\n");
             return -1;
         }
-        printf("Invalid input, please enter a valid number: ");
-        
-        int clear;
-        while ((clear = getchar()) != '\n' && clear != EOF);
 
-        result = scanf("%d", &userInput); // read again after clearing
-    } 
+        if (strcmp(buffer, "help") == 0 ||
+            strcmp(buffer, "h") == 0 ||
+            strcmp(buffer, "--help") == 0) {
+            show_help_menu_interactive();
+            printf("Enter choice: ");
+            continue;
+        }
 
-    return userInput;
+        char *endptr;
+        long val = strtol(buffer, &endptr, 10);
+        if (*endptr != '\0') {
+            printf("Invalid input, please enter a valid number: ");
+            continue;
+        }
+
+        return (int)val;
+    }
 }
 
 /*
-function getAction() is created to display menu to player. 
-It also reads user choice, validates choice and returns if valid. 
-Returns valid player choice (user_choice). 
-
-Additional notes:
-- Ensures the player can only select actions that exist in combat
-- Uses getUserInput() for safe and validated numeric input
-- Prevents invalid menu selection from progressing gameplay
-*/
+ * Display combat menu and get a valid action 1–3.
+ */
 int getAction() {
-    // display menu & prompt for input
     printf("\n========== Your Turn ==========\n");
     printf("Choose an action:\n");
     printf("1. Attack\n");
     printf("2. Use Item\n");
     printf("3. View inventory\n");
-    printf("Enter choice: "); 
+    printf("Enter choice: ");
 
     int user_choice = getUserInput();
     if (user_choice == -1)
         return -1;
 
-    // validate input
     while (user_choice < 1 || user_choice > 3) {
         printf("Invalid choice. Enter 1-3: ");
-        user_choice = getUserInput(); // get input again if initial input is determined invalid
+        user_choice = getUserInput();
         if (user_choice == -1)
             return -1;
-        
     }
 
     puts("");
@@ -74,34 +72,24 @@ int getAction() {
 }
 
 /*
-function combat_playerTurn() executes the full player turn. 
-Shows HP values, reads action choice, performs either a heal 
-action or an attack roll. Attack roll checks if hit roll 
-meets/exceeds enemy armor value before applying damage.
-
-Additional notes:
-- This function controls all player-driven combat actions
-- Uses combat_get_userAction() to safely read and validate input
-- Uses combat_rng() for simulating DnD-style dice rolls
-- Prints turn-by-turn feedback so player can understand outcomes
-*/
+ * Player's turn: show HP, get action, and execute.
+ * Viewing inventory does NOT use a turn (we recursively call playerTurn).
+ */
 void playerTurn(Player *player, CombatEntity *enemy) {
-    // display both player and enemy HP at the start of the turn
     printf("\nYour HP: %d | Enemy HP: %d\n",
            player->c_entity.entity.health, enemy->entity.health);
 
-    // get and validate player's chosen action (attack or heal)
     int action = getAction();
     if (action == -1) {
         clearInventory(player->inventory, player->inventoryCount);
         exit(1);
     }
 
-    // handle attack action
     switch (action) {
         case 1:
             attack(player->c_entity, enemy);
             return;
+
         case 2:
             if (player->inventoryCount <= 0) {
                 printf("%s reached for an item but realized they have none!\n",
@@ -111,87 +99,65 @@ void playerTurn(Player *player, CombatEntity *enemy) {
 
             printInventory(player->inventory, player->inventoryCount);
             printf("Item: ");
-            int item = getUserInput();
-            if (item == -1) {
-                clearInventory(player->inventory, player->inventoryCount);
-                exit(1);
-            }
-
-            while (item < 1 || item > player->inventoryCount) {
-                printf("No item there.\n");
-                printf("Item: ");
-                item = getUserInput();
+            {
+                int item = getUserInput();
                 if (item == -1) {
                     clearInventory(player->inventory, player->inventoryCount);
                     exit(1);
                 }
+
+                while (item < 1 || item > player->inventoryCount) {
+                    printf("No item there.\n");
+                    printf("Item: ");
+                    item = getUserInput();
+                    if (item == -1) {
+                        clearInventory(player->inventory, player->inventoryCount);
+                        exit(1);
+                    }
+                }
+
+                useItem(player, item);
             }
-
-            useItem(player, item);
-
             return;
 
         case 3:
             printInventory(player->inventory, player->inventoryCount);
+            // Viewing inventory does not use your turn
             playerTurn(player, enemy);
             return;
     }
 }
 
 /*
-function combat_enemyTurn() handles enemy turn execution. 
-Enemy rolls to hit, checks if roll meets player armor, 
-applies damage if successful, and prints results to player.
-
-Additional notes:
-- Enemy behavior is fully deterministic except for RNG rolls
-- Structure is similar to the player's attack logic for consistency
-- Does not require user input, only prints outcomes
-- Uses combat_rng() for both hit chance and damage amount
-*/
+ * Enemy's turn: purely automatic.
+ */
 void enemyTurn(CombatEntity *enemy, Player *player) {
-    // display turn header for clarity
     printf("\n========== Enemy Turn ==========\n");
-
     attack(*enemy, &player->c_entity);
-    return;
 }
 
 /*
-function combat() is the main loop controlling combat sequence. 
-Alternates between player and enemy turns. Checks for win/lose 
-conditions after each turn and prints final result.
-
-Additional notes:
-- This loop continues until either combatant reaches 0 HP
-- Ensures player always acts first each round for consistency
-- Calls combat_playerTurn() and combat_enemyTurn() in order
-- Returns immediately once a win/lose condition is met
-- This function ties together every other combat I/O function
-*/
+ * Main combat loop: alternates between player and enemy until
+ * someone reaches 0 HP. Returns 1 if player wins, 0 otherwise.
+ */
 int combat(Player *player, CombatEntity *enemy) {
     printf("\nA %s appeared!\n", enemy->entity.name);
     bool turn = rand() % 2; // 0 = player, 1 = enemy
-    int startingTurn = turn;
+    bool startingTurn = turn;
     int round = 1;
-    // continue looping while both player and enemy are alive
+
     while (player->c_entity.entity.health > 0 && enemy->entity.health > 0) {
         if (turn == startingTurn) {
             printf("\n--------------------Round %d--------------------\n", round);
             round++;
         }
 
-        switch (turn) {
-            case 0:
-                // process the player's full turn (attack or heal)
-                playerTurn(player, enemy);
-                turn = !turn;
-                break;
-            case 1:
-                // process the enemy's turn
-                enemyTurn(enemy, player);
-                turn = !turn;
-                break;
+        if (turn == 0) {
+            playerTurn(player, enemy);
+            turn = 1;
+        } else {
+            enemyTurn(enemy, player);
+            turn = 0;
         }
     }
 
