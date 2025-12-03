@@ -5,13 +5,12 @@
 
 #include "entities.h"
 #include "item.h"
+#include "combat.h"
 #include "shop.h"
 
-/*
- * ---------------------------------------------------------
- *          Create a Combat Entity (Player or Enemy)
- * ---------------------------------------------------------
- */
+/* ---------------------------------------------------------
+ * Create a CombatEntity wrapper
+ * --------------------------------------------------------- */
 CombatEntity createCEntity(Entity entity, ToolItem *weapon, ArmorItem *armor) {
     CombatEntity c;
     c.entity = entity;
@@ -20,12 +19,9 @@ CombatEntity createCEntity(Entity entity, ToolItem *weapon, ArmorItem *armor) {
     return c;
 }
 
-/*
- * ---------------------------------------------------------
- *                      Create Player
- * ---------------------------------------------------------
- * Player starts with given max HP and visits the shop.
- */
+/* ---------------------------------------------------------
+ * Create Player
+ * --------------------------------------------------------- */
 Player createPlayer(char *name, int maxHealth, int startingWealth) {
     Player player;
 
@@ -40,66 +36,47 @@ Player createPlayer(char *name, int maxHealth, int startingWealth) {
     player.c_entity.armor  = NULL;
 
     player.inventoryCount = 0;
-    for (int i = 0; i < INVENTORY_SIZE; i++) {
+    for (int i = 0; i < INVENTORY_SIZE; i++)
         player.inventory[i] = NULL;
-    }
 
-    // Shop assigns weapon, armor, and healing items
     shop(&player, startingWealth);
-
     return player;
 }
 
-/*
- * ---------------------------------------------------------
- *                   Create Enemy Entity
- * ---------------------------------------------------------
- * Reads from data/entities.txt using an ID.
- *
- * Expected file format:
- *     ID name type maxHealth
- */
+/* ---------------------------------------------------------
+ * Create Enemy Entity from data/entities.txt
+ * --------------------------------------------------------- */
 Entity createEntity(int id) {
-    FILE *entities = fopen("./data/entities.txt", "r");
-    if (!entities) return (Entity){ .maxHealth = -1 };
+    FILE *file = fopen("./data/entities.txt", "r");
+    if (!file) return (Entity){ .maxHealth = -1 };
 
     int currentId;
-    Entity e;
+    Entity e = { .maxHealth = -1 };
 
-    while (fscanf(entities, "%d", &currentId) != EOF) {
+    while (fscanf(file, "%d", &currentId) != EOF) {
+
         if (currentId == id) {
-            char name[NAMELENGTH];
-            int type;
-            int maxHP;
-
-            fscanf(entities, "%s %d %d", name, &type, &maxHP);
-
-            strncpy(e.name, name, NAMELENGTH);
-            e.name[NAMELENGTH] = '\0';
-
-            e.type = (type == 1 ? ENEMY : BASIC);
-            e.maxHealth = maxHP;
-            e.health = maxHP;
-
-            fclose(entities);
+            fscanf(file, "%s %d %d",
+                   e.name, (int*)&e.type, &e.maxHealth);
+            e.health = e.maxHealth;
+            fclose(file);
             return e;
         }
 
-        // skip rest of line
-        int c = fgetc(entities);
-        while (c != '\n' && c != EOF) c = fgetc(entities);
+        int c = fgetc(file);
+        while (c != '\n' && c != EOF) c = fgetc(file);
     }
 
-    fclose(entities);
-    return (Entity){ .maxHealth = -1 };
+    fclose(file);
+    return e;
 }
 
-/*
- * ---------------------------------------------------------
- *                     Free Combat Entity
- * ---------------------------------------------------------
- */
+/* ---------------------------------------------------------
+ * Free CombatEntity weapons/armor
+ * --------------------------------------------------------- */
 void freeCombatEntity(CombatEntity *c) {
     if (c->weapon) free(c->weapon);
-    if (c->armor) free(c->armor);
+    if (c->armor)  free(c->armor);
+    c->weapon = NULL;
+    c->armor  = NULL;
 }
