@@ -23,11 +23,11 @@ void show_help_menu_interactive();
 int main(int argc, char *argv[]) {
 
     // -----------------------------------------------------
-    // COMMAND LINE FLAGS (before starting the game)
+    // COMMAND LINE FLAGS
     // -----------------------------------------------------
     if (argc > 1) {
 
-        // Full long help menu
+        // Full help
         if (strcmp(argv[1], "--help") == 0) {
             print_help();
             return EXIT_SUCCESS;
@@ -42,15 +42,15 @@ int main(int argc, char *argv[]) {
 
             Player loaded;
             if (load_game(&loaded, argv[2]) == 0) {
-                printf("Loaded game successfully!\n");
                 return EXIT_SUCCESS;
             } else {
                 return EXIT_FAILURE;
             }
         }
 
+        // Saving cannot be triggered from CLI
         else if (strcmp(argv[1], "--save") == 0) {
-            fprintf(stderr, "Error: Saving is only done after finishing a game.\n");
+            fprintf(stderr, "Error: Saving is done at the end of a game.\n");
             return EXIT_FAILURE;
         }
     }
@@ -63,6 +63,7 @@ int main(int argc, char *argv[]) {
     printf("=============================================\n\n");
 
     srand(time(NULL));
+
     int startingWealth = 60;
 
     Player player = createPlayer("Player", 20, startingWealth);
@@ -72,7 +73,7 @@ int main(int argc, char *argv[]) {
     int combatResult = 1;
 
     // -----------------------------------------------------
-    // MAIN GAME LOOP (waves)
+    // MAIN GAME LOOP
     // -----------------------------------------------------
     while (combatResult == 1) {
 
@@ -90,7 +91,7 @@ int main(int argc, char *argv[]) {
             if (armor != NULL) break;
         }
 
-        // Random enemy
+        // Random enemy entity
         while (true) {
             Entity enemy_entity = createEntity((rand() % 100) + 100);
             if (enemy_entity.maxHealth != -1) {
@@ -154,7 +155,6 @@ int main(int argc, char *argv[]) {
         printf("Please enter 'y', 'n', or 'help'.\n");
     }
 
-    // Cleanup
     clearInventory(player.inventory, player.inventoryCount);
     freeCombatEntity(&player.c_entity);
     freeCombatEntity(&enemy);
@@ -169,7 +169,7 @@ int main(int argc, char *argv[]) {
  */
 void print_help() {
     printf("Dungeons & Dragons Combat Game\n");
-    printf("----------------------------------------\n");
+    printf("------------------------------\n");
     printf("Usage: ./dndgame [--help] [--load NAME]\n\n");
 
     printf("How to play:\n");
@@ -192,15 +192,15 @@ void print_help() {
     printf("    Healing items restore health.\n\n");
 
     printf("  Additional Commands:\n");
-    printf("      help / h / --help   Show help at any time\n");
-    printf("      save (at game end)  Save to saves/NAME.txt\n\n");
+    printf("    help / h / --help    Show help at any time\n");
+    printf("    save (at game end)   Save to saves/NAME.txt\n\n");
 
-    printf("Good luck, adventurer!\n\n");
+    printf("Good luck, adventurer!");
 }
 
 /*
  * ---------------------------------------------------------
- *         QUICK IN-GAME HELP (short reference)
+ *         QUICK IN-GAME HELP 
  * ---------------------------------------------------------
  */
 void print_quick_help() {
@@ -212,16 +212,15 @@ void print_quick_help() {
     printf("  help / h / --help – Show this help menu\n\n");
 
     printf("Quick Reminder:\n");
-    printf("  • Turn-based combat\n");
-    printf("  • Attacks may miss\n");
-    printf("  • Healing restores HP\n");
-    printf("  • Viewing inventory is free\n");
-    printf("  • Survive to increase score\n\n");
+    printf("  • You and the enemy take turns.\n");
+    printf("  • Attacking may hit or miss.\n");
+    printf("  • Healing items restore health.\n");
+    printf("  • Viewing inventory does NOT use your turn.\n");
 }
 
 /*
  * ---------------------------------------------------------
- *     INTERACTIVE HELP CHOICE (short vs full) for in-game
+ *     INTERACTIVE HELP (used when typing 'help' in-game)
  * ---------------------------------------------------------
  */
 void show_help_menu_interactive() {
