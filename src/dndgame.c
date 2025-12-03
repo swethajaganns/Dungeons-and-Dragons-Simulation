@@ -33,24 +33,25 @@ int main(int argc, char *argv[]) {
             return EXIT_SUCCESS;
         }
 
-        // Load saved game
+        // Load saved game (demonstration of file management)
         else if (strcmp(argv[1], "--load") == 0) {
-            if (argc < 3) {
+            if (argc < 2) {
                 fprintf(stderr, "Error: No save name specified.\n");
                 return EXIT_FAILURE;
             }
 
             Player loaded;
             if (load_game(&loaded, argv[2]) == 0) {
-                printf("Loaded game successfully!\n");
+                // We just demonstrate loading; we don't jump into combat
                 return EXIT_SUCCESS;
             } else {
                 return EXIT_FAILURE;
             }
         }
 
+        // Save is done interactively at game over, not via CLI
         else if (strcmp(argv[1], "--save") == 0) {
-            fprintf(stderr, "Error: Saving is only done after finishing a game.\n");
+            fprintf(stderr, "Error: Saving is done at the end of a game.\n");
             return EXIT_FAILURE;
         }
     }
@@ -63,8 +64,10 @@ int main(int argc, char *argv[]) {
     printf("=============================================\n\n");
 
     srand(time(NULL));
+
     int startingWealth = 60;
 
+    // Player creation through shop
     Player player = createPlayer("Player", 20, startingWealth);
 
     CombatEntity enemy;
@@ -72,7 +75,7 @@ int main(int argc, char *argv[]) {
     int combatResult = 1;
 
     // -----------------------------------------------------
-    // MAIN GAME LOOP (waves)
+    // MAIN GAME LOOP
     // -----------------------------------------------------
     while (combatResult == 1) {
 
@@ -90,7 +93,7 @@ int main(int argc, char *argv[]) {
             if (armor != NULL) break;
         }
 
-        // Random enemy
+        // Random enemy entity
         while (true) {
             Entity enemy_entity = createEntity((rand() % 100) + 100);
             if (enemy_entity.maxHealth != -1) {
@@ -101,6 +104,7 @@ int main(int argc, char *argv[]) {
             }
         }
 
+        // Combat
         combatResult = combat(&player, &enemy);
         if (combatResult == 1)
             score++;
@@ -186,14 +190,14 @@ void print_help() {
     printf("    Each turn, you may:\n");
     printf("      1. Attack – Use your weapon to deal damage.\n");
     printf("      2. Use Item – Heal yourself using an item in your inventory.\n");
-    printf("      3. View Inventory – Does NOT use your turn.\n\n");
+    printf("      3. View Inventory – See your available items.\n\n");
 
-    printf("    Attacks may hit or miss depending on armor.\n");
-    printf("    Healing items restore health.\n\n");
+    printf("    Attacks may hit or miss depending on enemy armor. Healing items\n");
+    printf("    restore your health. Viewing inventory does NOT consume your turn.\n\n");
 
     printf("  Additional Commands:\n");
-    printf("      help / h / --help   Show help at any time\n");
-    printf("      save (at game end)  Save to saves/NAME.txt\n\n");
+    printf("      help / h / --help   Show help at any time (does NOT use turn)\n");
+    printf("      save (at game end)  Save your character and score to saves/NAME.txt\n\n");
 
     printf("Good luck, adventurer!\n\n");
 }
@@ -212,16 +216,16 @@ void print_quick_help() {
     printf("  help / h / --help – Show this help menu\n\n");
 
     printf("Quick Reminder:\n");
-    printf("  • Turn-based combat\n");
-    printf("  • Attacks may miss\n");
-    printf("  • Healing restores HP\n");
-    printf("  • Viewing inventory is free\n");
-    printf("  • Survive to increase score\n\n");
+    printf("  • You and the enemy take turns.\n");
+    printf("  • Attacking may hit or miss.\n");
+    printf("  • Healing items restore health.\n");
+    printf("  • Viewing inventory does NOT use your turn.\n");
+    printf("  • Survive to increase your score.\n\n");
 }
 
 /*
  * ---------------------------------------------------------
- *     INTERACTIVE HELP CHOICE (short vs full) for in-game
+ *   INTERACTIVE HELP CHOICE (short vs full) used IN-GAME
  * ---------------------------------------------------------
  */
 void show_help_menu_interactive() {

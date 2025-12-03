@@ -1,7 +1,7 @@
 # Build artifacts
 *.o
 dndgame
-gametest
+game
 
 # Coverage files
 *.gcda

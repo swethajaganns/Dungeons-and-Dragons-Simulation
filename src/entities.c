@@ -60,46 +60,163 @@ Player createPlayer(char *name, int maxHealth, int startingWealth) {
  *     ID name type maxHealth
  */
 Entity createEntity(int id) {
-    FILE *entities = fopen("./data/entities.txt", "r");
-    if (!entities) return (Entity){ .maxHealth = -1 };
+    FILE *f = fopen("./data/entities.txt", "r");
+    if (!f) {
+        printf("Could not open entities file.\n");
+        return (Entity){ENEMY, "\0", -1, -1};
+    }
 
     int currentId;
-    Entity e;
-
-    while (fscanf(entities, "%d", &currentId) != EOF) {
+    while (fscanf(f, "%d", &currentId) != EOF) {
         if (currentId == id) {
             char name[NAMELENGTH];
-            int type;
-            int maxHP;
+            int type_int, maxHP;
 
-            fscanf(entities, "%s %d %d", name, &type, &maxHP);
+            fscanf(f, "%s %d %d", name, &type_int, &maxHP);
 
+            Entity e;
+            e.type = (type_int == 1 ? ENEMY : BASIC);
             strncpy(e.name, name, NAMELENGTH);
             e.name[NAMELENGTH] = '\0';
-
-            e.type = (type == 1 ? ENEMY : BASIC);
             e.maxHealth = maxHP;
-            e.health = maxHP;
+            e.health    = maxHP;
 
-            fclose(entities);
+            fclose(f);
             return e;
         }
 
-        // skip rest of line
-        int c = fgetc(entities);
-        while (c != '\n' && c != EOF) c = fgetc(entities);
+        int c = fgetc(f);
+        while (c != '\n' && c != EOF)
+            c = fgetc(f);
     }
 
-    fclose(entities);
-    return (Entity){ .maxHealth = -1 };
+    fclose(f);
+    return (Entity){ENEMY, "\0", -1, -1};
 }
 
 /*
  * ---------------------------------------------------------
- *                     Free Combat Entity
+ *                Use Item (Updated Healing Logic)
+ * ---------------------------------------------------------
+ * - Does NOT consume the item if HP is already full.
+ * - Properly prints HP restored.
+ * - Correct handling of full-restore behavior.
+ */
+void useItem(Player *player, int choiceIndex) {
+    int index = choiceIndex - 1;
+
+    if (index < 0 || index >= player->inventoryCount) {
+        printf("%s looked for an item in the wrong place.\n",
+               player->c_entity.entity.name);
+        return;
+    }
+
+    Item *selected = player->inventory[index];
+
+    if (selected->type != HEALING) {
+        printf("That item cannot be used right now.\n");
+        return;
+    }
+
+    HealingItem *h = (HealingItem*)selected;
+
+    int maxHP = player->c_entity.entity.maxHealth;
+    int hp    = player->c_entity.entity.health;
+
+    // Case 1 – Already full HP
+    if (hp >= maxHP) {
+        printf("You are already at full HP!\n");
+        return;  // item NOT consumed
+    }
+
+    // Apply healing
+    int oldHP = hp;
+    hp += h->healing;
+
+    if (hp > maxHP) {
+        hp = maxHP;
+    }
+
+    int gained = hp - oldHP;
+    player->c_entity.entity.health = hp;
+
+    printf("Used ");
+    printItem((Item*)h);
+
+    if (gained == 0) {
+        printf(", but it had no effect.\n");
+    } else if (hp == maxHP) {
+        printf("! HP fully restored.\n");
+    } else {
+        printf(" and regained %d HP!\n", gained);
+    }
+
+    // Remove item from inventory ONLY AFTER successful use
+    Item *toDelete = player->inventory[index];
+    for (int i = index; i < player->inventoryCount - 1; i++) {
+        player->inventory[i] = player->inventory[i + 1];
+    }
+    player->inventory[player->inventoryCount - 1] = NULL;
+    player->inventoryCount--;
+
+    free(toDelete);
+}
+
+/*
+ * ---------------------------------------------------------
+ *                 Attack Logic (unchanged)
+ * ---------------------------------------------------------
+ */
+void attack(CombatEntity attacker, CombatEntity *recipient) {
+    if (attacker.weapon == NULL) {
+        printf("%s tries to attack, but has no weapon!\n",
+               attacker.entity.name);
+        return;
+    }
+
+    int roll = (rand() % 20) + 1;
+
+    printf("%s attacks %s with their %s\n",
+           attacker.entity.name,
+           recipient->entity.name,
+           attacker.weapon->item.name);
+
+    if (roll <= recipient->armor->defence) {
+        printf("The attack missed!\n");
+        return;
+    }
+
+    int damage = (rand() % attacker.weapon->damage) + 1;
+    recipient->entity.health -= damage;
+
+    printf("%s dealt %d damage to %s using their %s!\n",
+           attacker.entity.name,
+           damage,
+           recipient->entity.name,
+           attacker.weapon->item.name);
+}
+
+/*
+ * ---------------------------------------------------------
+ *                   Add Item to Inventory
+ * ---------------------------------------------------------
+ */
+void addItem(Player *player, Item *item) {
+    if (player->inventoryCount >= INVENTORY_SIZE) {
+        printf("Inventory full.\n");
+        return;
+    }
+
+    player->inventory[player->inventoryCount] = item;
+    player->inventoryCount++;
+}
+
+/*
+ * ---------------------------------------------------------
+ *                   Free Combat Entity
  * ---------------------------------------------------------
  */
 void freeCombatEntity(CombatEntity *c) {
     if (c->weapon) free(c->weapon);
-    if (c->armor) free(c->armor);
+    if (c->armor)  free(c->armor);
 }
