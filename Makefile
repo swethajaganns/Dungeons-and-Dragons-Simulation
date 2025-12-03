@@ -13,8 +13,5 @@ OBJ = $(SRC:.c=.o)
 dndgame: $(OBJ)
 	$(CC) $(CFLAGS) -o dndgame $(OBJ)
 
-gametest: $(SRC)
-	$(CC) $(CFLAGS) --coverage -o gametest $(SRC)
-
 clean:
-	rm -f dndgame gametest src/*.o *.gcda *.gcno *.gcov
+	rm -f dndgame src/*.o src/*/*.o
