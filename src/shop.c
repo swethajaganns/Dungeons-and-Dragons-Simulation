@@ -1,123 +1,247 @@
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <limits.h>
 
 #include "shop.h"
 #include "item.h"
-#include "entities.h"
 
-/* ---------------------------------------------------------
- * Add item to player inventory
- * --------------------------------------------------------- */
-void addItem(Player *p, Item *it) {
-    if (p->inventoryCount >= INVENTORY_SIZE) {
-        free(it);
-        return;
-    }
-    p->inventory[p->inventoryCount++] = it;
-}
+// Defined in dndgame.c
+void show_help_menu_interactive();
 
-/* ---------------------------------------------------------
- * Weapon Selection
- * --------------------------------------------------------- */
-static ToolItem *chooseWeapon(int *gold) {
-    printf("Choose your weapon:\n");
-    printf("1. Dagger | 8 damage | 10 gold\n");
-    printf("2. Longsword | 15 damage | 20 gold\n");
-    printf("3. Greataxe | 20 damage | 30 gold\n");
-    printf("Enter choice: ");
+#define WEAPON_OPTIONS 3
+#define ARMOR_OPTIONS 3
+#define HEALING_OPTIONS 3
 
-    int choice;
-    scanf("%d", &choice);
+/*
+ * Reads a valid integer and supports help / h / --help.
+ */
+int get_valid_int() {
+    char buffer[32];
 
-    int id = (choice == 1) ? 200 :
-             (choice == 2) ? 201 : 202;
+    while (1) {
+        int result = scanf("%31s", buffer);
+        if (result != 1) {
+            fprintf(stderr, "\nEncountered unexpected EOF, exiting...\n");
+            return -1;
+        }
 
-    ToolItem *w = (ToolItem*)createItem(id);
+        if (strcmp(buffer, "help") == 0 ||
+            strcmp(buffer, "h") == 0 ||
+            strcmp(buffer, "--help") == 0) {
+            show_help_menu_interactive();
+            printf("Enter choice: ");
+            continue;
+        }
 
-    if (*gold < w->cost) {
-        printf("Not enough gold! Defaulting to Dagger.\n");
-        free(w);
-        w = (ToolItem*)createItem(200);
-    } else {
-        *gold -= w->cost;
-    }
+        char *endptr;
+        long val = strtol(buffer, &endptr, 10);
+        if (*endptr != '\0') {
+            printf("Invalid input. Please enter a number: ");
+            continue;
+        }
 
-    return w;
-}
-
-/* ---------------------------------------------------------
- * Armor selection
- * --------------------------------------------------------- */
-static ArmorItem *chooseArmor(int *gold) {
-    printf("\nChoose your armor:\n");
-    printf("1. Leather | 8 defence | 10 gold\n");
-    printf("2. Chainmail | 10 defence | 20 gold\n");
-    printf("3. Plate | 12 defence | 30 gold\n");
-    printf("Enter choice: ");
-
-    int ch;
-    scanf("%d", &ch);
-
-    int id = (ch == 1) ? 300 :
-             (ch == 2) ? 301 : 302;
-
-    ArmorItem *a = (ArmorItem*)createItem(id);
-
-    if (*gold < a->cost) {
-        printf("Not enough gold! Defaulting to Leather.\n");
-        free(a);
-        a = (ArmorItem*)createItem(300);
-    } else {
-        *gold -= a->cost;
-    }
-
-    return a;
-}
-
-/* ---------------------------------------------------------
- * Healing bundle
- * --------------------------------------------------------- */
-static void chooseHealing(Player *p, int *gold) {
-    printf("\nChoose your healing item bundle:\n");
-    printf("1. 10 gold for 2 items\n");
-    printf("2. 20 gold for 4 items\n");
-    printf("3. 30 gold for 6 items\n");
-    printf("Enter choice: ");
-
-    int ch;
-    scanf("%d", &ch);
-
-    int price = 10 * ch;
-    int count = 2 * ch;
-
-    if (*gold < price) {
-        printf("Not enough gold for healing items.\n");
-        return;
-    }
-    *gold -= price;
-
-    for (int i = 0; i < count; i++) {
-        int id = 100 + (rand() % 7);
-        Item *it = createItem(id);
-        if (it) addItem(p, it);
+        return (int)val;
     }
 }
 
-/* ---------------------------------------------------------
- * Main shop
- * --------------------------------------------------------- */
-void shop(Player *p, int startingGold) {
+void shop_display_menu(int wealth) {
     printf("=== Welcome to the Shop ===\n");
-    printf("You have %d gold.\n", startingGold);
+    printf("You have %d gold.\n", wealth);
+    printf("You must choose: weapon, armor, healing bundle.\n\n");
+}
 
-    int gold = startingGold;
+ToolItem *shop_choose_weapon(ToolItem *options[], int numberOfOptions, int *wealth) {
+    printf("Choose your weapon:\n");
 
-    p->c_entity.weapon = chooseWeapon(&gold);
-    printf("\nRemaining gold: %d\n", gold);
+    for (int i = 0; i < numberOfOptions; i++) {
+        printf("%d. %s | %d damage | %d gold\n",
+            i + 1, options[i]->item.name, options[i]->damage, options[i]->cost);
+    }
 
-    p->c_entity.armor = chooseArmor(&gold);
-    printf("\nRemaining gold: %d\n", gold);
+    printf("Enter choice: ");
+    int choice = get_valid_int();
 
-    chooseHealing(p, &gold);
+    while (choice < 1 || choice > numberOfOptions || options[choice - 1]->cost > *wealth) {
+        if (choice == -1) {
+            return NULL;
+        }
+
+        if (choice > 0 && choice <= numberOfOptions && options[choice - 1]->cost > *wealth) {
+            printf("Not enough gold.\n");
+        } else {
+            printf("Invalid choice.\n");
+        }
+
+        printf("Enter choice: ");
+        choice = get_valid_int();
+    }
+
+    for (int i = 0; i < numberOfOptions; i++) {
+        if (options[i] != options[choice - 1]) {
+            free(options[i]);
+        }
+    }
+
+    *wealth -= options[choice - 1]->cost;
+    return options[choice - 1];
+}
+
+ArmorItem *shop_choose_armor(ArmorItem *options[], int numberOfOptions, int *wealth) {
+    printf("Choose your armor:\n");
+
+    for (int i = 0; i < numberOfOptions; i++) {
+        printf("%d. %s | %d defence | %d gold\n",
+            i + 1, options[i]->item.name, options[i]->defence, options[i]->cost);
+    }
+
+    printf("Enter choice: ");
+    int choice = get_valid_int();
+
+    while (choice < 1 || choice > numberOfOptions || options[choice - 1]->cost > *wealth) {
+        if (choice == -1) {
+            return NULL;
+        }
+
+        if (choice > 0 && choice <= numberOfOptions && options[choice - 1]->cost > *wealth) {
+            printf("Not enough gold.\n");
+        } else {
+            printf("Invalid choice.\n");
+        }
+
+        printf("Enter choice: ");
+        choice = get_valid_int();
+    }
+
+    for (int i = 0; i < numberOfOptions; i++) {
+        if (options[i] != options[choice - 1]) {
+            free(options[i]);
+        }
+    }
+
+    *wealth -= options[choice - 1]->cost;
+    return options[choice - 1];
+}
+
+int shop_choose_healing(Player *player, int numberOfBundles,
+        int healingBundles[numberOfBundles][2], int *wealth) {
+    printf("Choose your healing item bundle:\n");
+    for (int i = 0; i < numberOfBundles; i++) {
+        printf("%d. %d gold for %d random items\n",
+            i + 1, healingBundles[i][0], healingBundles[i][1]);
+    }
+
+    printf("Enter choice: ");
+    int choice = get_valid_int();
+
+    while (choice < 1 || choice > numberOfBundles || healingBundles[choice - 1][0] > *wealth) {
+        if (choice == -1) {
+            return -1;
+        }
+
+        if (choice > 0 && choice <= numberOfBundles && healingBundles[choice - 1][0] > *wealth) {
+            printf("Not enough gold.\n");
+        } else {
+            printf("Invalid choice.\n");
+        }
+
+        printf("Enter choice: ");
+        choice = get_valid_int();
+    }
+
+    for (int i = 0; i < healingBundles[choice - 1][1]; i++) {
+        Item *item = NULL;
+        while (item == NULL) {
+            int id = (rand() % 100) + 100;
+            item = createItem(id);
+        }
+
+        addItem(player, item);
+    }
+
+    *wealth -= healingBundles[choice - 1][0];
+    return EXIT_SUCCESS;
+}
+
+void shop(Player *player, int startingWealth) {
+    int wealth = startingWealth;
+    shop_display_menu(wealth);
+
+    ToolItem *dagger    = (ToolItem*)createItem(200);
+    ToolItem *longsword = (ToolItem*)createItem(201);
+    ToolItem *greataxe  = (ToolItem*)createItem(202);
+    ToolItem *weaponOptions[WEAPON_OPTIONS] = {dagger, longsword, greataxe};
+
+    int minimumCost = INT_MAX;
+    for (int i = 0; i < WEAPON_OPTIONS; i++) {
+        int newCost = weaponOptions[i]->cost;
+        if (minimumCost > newCost)
+            minimumCost = newCost;
+    }
+
+    if (wealth < minimumCost) {
+        puts("\nOut of gold.");
+        return;
+    }
+
+    player->c_entity.weapon = shop_choose_weapon(weaponOptions, WEAPON_OPTIONS, &wealth);
+    if (player->c_entity.weapon == NULL) {
+        for (int i = 0; i < WEAPON_OPTIONS; i++) {
+            free(weaponOptions[i]);
+        }
+
+        exit(1);
+    }
+
+    ArmorItem *leather   = (ArmorItem*)createItem(300);
+    ArmorItem *chainmail = (ArmorItem*)createItem(301);
+    ArmorItem *plate     = (ArmorItem*)createItem(302);
+    ArmorItem *armorOptions[ARMOR_OPTIONS] = {leather, chainmail, plate};
+
+    minimumCost = INT_MAX;
+    for (int i = 0; i < ARMOR_OPTIONS; i++) {
+        int newCost = armorOptions[i]->cost;
+        if (minimumCost > newCost)
+            minimumCost = newCost;
+    }
+
+    if (wealth < minimumCost) {
+        puts("\nOut of gold.");
+        return;
+    }
+
+    printf("\nRemaining gold: %d\n", wealth);
+    player->c_entity.armor = shop_choose_armor(armorOptions, ARMOR_OPTIONS, &wealth);
+    if (player->c_entity.armor == NULL) {
+        for (int i = 0; i < ARMOR_OPTIONS; i++) {
+            free(armorOptions[i]);
+        }
+
+        exit(1);
+    }
+
+    // Define healing bundle cost and size 0 = cost 1 = size
+    int healingBundles[HEALING_OPTIONS][2];
+    healingBundles[0][0] = 10; healingBundles[0][1] = 2;
+    healingBundles[1][0] = 20; healingBundles[1][1] = 4;
+    healingBundles[2][0] = 30; healingBundles[2][1] = 6;
+
+    minimumCost = INT_MAX;
+    for (int i = 0; i < HEALING_OPTIONS; i++) {
+        int newCost = healingBundles[i][0];
+        if (minimumCost > newCost)
+            minimumCost = newCost;
+    }
+
+    if (wealth < minimumCost) {
+        puts("\nOut of gold.");
+        return;
+    }
+
+    printf("\nRemaining gold: %d\n", wealth);
+    int result = shop_choose_healing(player, HEALING_OPTIONS, healingBundles, &wealth);
+    if (result == -1)
+        exit(1);
+
+    return;
 }
