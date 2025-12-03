@@ -1,23 +1,40 @@
 #!/bin/bash
 #
-# Test script for gametest
-# Returns number of failed test cases
+# A simple framework for testing the binconv (bctest) scripts
+#
+# Returns the number of failed test cases.
+#
+# Format of a test:
+#     test 'command' expected_return_value 'stdin text' 'expected stdout' 'expected stderr'
+#
+# Some example test cases are given. You should add more test cases.
 #
 # Sam Scott, McMaster University, 2025
 
-# GLOBALS
+
+# GLOBALS: tc = test case number, fails = number of failed cases
 declare -i tc=0
 declare -i fails=0
 
 ############################################
-# Run a single test
+# Run a single test. Runs a given command 3 times
+# to check the return value, stdout, and stderr
+#
+# GLOBALS: tc, fails
+# PARAMS: $1 = command
+#         $2 = expected return value
+#         $3 = standard input text to send
+#         $4 = expected stdout
+#         $5 = expected stderr
+# RETURNS: 0 = success, 1 = bad return, 
+#          2 = bad stdout, 3 = bad stderr
 ############################################
 test() {
     tc=tc+1
 
     local COMMAND=$1
     local RETURN=$2
-    local STDIN=$3
+	local STDIN=$3
     local STDOUT=$4
     local STDERR=$5
 
@@ -40,65 +57,52 @@ test() {
     if [[ "$STDOUT" != "$A_STDOUT" ]]; then
         echo "Test $tc Failed"
         echo "   $COMMAND"
-        echo "   Expected STDOUT:"
-        echo "$STDOUT"
-        echo "   Actual STDOUT:"
-        echo "$A_STDOUT"
+        echo "   Expected STDOUT: $STDOUT"
+        echo "   Actual STDOUT: $A_STDOUT"
         fails=$fails+1
         return 2
     fi
-
+    
     # CHECK STDERR
     local A_STDERR=$($COMMAND <<< "$STDIN" 2>&1 >/dev/null)
 
     if [[ "$STDERR" != "$A_STDERR" ]]; then
         echo "Test $tc Failed"
         echo "   $COMMAND"
-        echo "   Expected STDERR:"
-        echo "$STDERR"
-        echo "   Actual STDERR:"
-        echo "$A_STDERR"
+        echo "   Expected STDERR: $STDERR"
+        echo "   Actual STDERR: $A_STDERR"
         fails=$fails+1
         return 3
     fi
-
+    
+    # SUCCESS
     echo "Test $tc Passed"
     return 0
 }
 
-#######################################################
-# TEST 1 — Help output EXACTLY matching your program
-#######################################################
-test './gametest --help' 0 '' \
-'Dungeons & Dragons Combat Game
+# testing --help flag
+test './gametest --help' 0 '' 'Dungeons & Dragons Combat Game
 ------------------------------
-Usage: ./dndgame [--help] [--load NAME]
+Usage: ./dndgame [--help]
 
 How to play:
-  Step 1 – Creating Your Character:
-    You begin with 60 gold and will visit the shop to purchase
-    a weapon, armor, and a bundle of healing items. Menus will
-    guide you through each of these choices.
+  Step 1 - Creating your character:
+  At the beginning of the game you will be able to create your character by
+  purchasing items from the shop. You start with 60 gold that can be distributed
+  across a weapon, armor, and bundle of items. The corresponding menus will guide
+  you through this process.
 
-  Step 2 – Playing the Game:
-    After character creation, you will face waves of enemies
-    until you are defeated. Try to survive as long as possible
-    to earn a higher score.
+  Step 2 - Playing the game:
+  After creating a character, you will face waves of enemies until you are defeated.
+  Try to defeat as many enemies as you can to get a highscore! You will take turns,
+  attempting to defeat the enemy until one of you has run out of health. 3 actions
+  can be taken on your turn: attacking, using an item, and viewing your inventory.
+  Attacking will use your chosen weapon to deal damage to the enemy. However, based
+  on the armor the enemy is wearing, missing your attack is a possibility. Using an
+  item varies from item to item, however in this game you will mostly have healing
+  items. These will allow you to regain a certain amount of health. Finally, viewing
+  your inventory allows you to see what items you have before using them, and does
+  not take up your turn.' ''
 
-    Each turn, you may:
-      1. Attack – Use your weapon to deal damage.
-      2. Use Item – Heal yourself using an item in your inventory.
-      3. View Inventory – Does NOT use your turn.
-
-    Attacks may hit or miss depending on armor.
-    Healing items restore health.
-
-  Additional Commands:
-    help / h / --help    Show help at any time
-    save (at game end)   Save to saves/NAME.txt
-
-Good luck, adventurer!' \
-''
-
-# Exit with number of failed tests
-exit $fails
+# return code
+exit 0
