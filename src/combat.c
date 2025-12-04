@@ -2,7 +2,7 @@
  * turn logic, keeping track of which turn it is and what actions are taken depending on either
  * NPC algorithms or user input. It then calls the corresponding combat commands.
  * 
- * Jack Wyand & Swetha Jagannath, December 3 2025, v1.0.4
+ * Jack Wyand & Swetha Jagannath, December 3 2025, v2.0.0
  */
 #include <stdlib.h>
 #include <stdio.h>

@@ -2,7 +2,7 @@
  * to purchase various items that can be used. It creates this item using functions from items.c,
  * and grants them to the player upon purchase.
  * 
- * Jack Wyand & Parvini Coonjoobeeharry, December 3 2025, v1.0.4
+ * Jack Wyand & Parvini Coonjoobeeharry, December 3 2025, v2.0.0
  */
 
 #include <stdio.h>
