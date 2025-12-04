@@ -1,3 +1,9 @@
+/* This file is a mirror of the actual main dndgame file, used to remove the randomness
+ * in order to test properly. Any changes to this file should be made to dndgame.c, and vice versa
+ *
+ * Jack Wyand, Parvini Coonjoobeeharry & Swetha Jagannath, December 3 2025, v1.0.4
+ */
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <time.h>

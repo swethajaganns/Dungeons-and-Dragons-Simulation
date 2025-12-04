@@ -1,3 +1,10 @@
+/* shop.c is used to handle the entire shop system. It involves keeping track of the user's wealth
+ * to purchase various items that can be used. It creates this item using functions from items.c,
+ * and grants them to the player upon purchase.
+ * 
+ * Jack Wyand, Parvini Coonjoobeeharry & Swetha Jagannath, December 3 2025, v1.0.4
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <limits.h>

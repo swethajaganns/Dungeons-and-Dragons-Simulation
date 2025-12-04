@@ -1,3 +1,10 @@
+/* dndgame is the main file where the program is entered. It handles any flags used (--help) and
+ * initializes the shop and combat system. It creates a player using the shop, and creates a random
+ * enemy for the player to fight
+ * 
+ * Jack Wyand, Parvini Coonjoobeeharry & Swetha Jagannath, December 3 2025, v1.0.4
+ */
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <time.h>

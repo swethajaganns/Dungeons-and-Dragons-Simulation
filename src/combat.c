@@ -1,3 +1,9 @@
+/* This file handles all of the combat logic for the D&D game. It is mainly an arbiter for the
+ * turn logic, keeping track of which turn it is and what actions are taken depending on either
+ * NPC algorithms or user input. It then calls the corresponding combat commands.
+ * 
+ * Jack Wyand & Swetha Jagannath, December 3 2025, v1.0.4
+ */
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdbool.h>

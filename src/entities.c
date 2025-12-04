@@ -1,3 +1,10 @@
+/* entities.c handles the creation of entities and the actions they can take. It defines two main
+ * actions: attack and useItem. These are the main actions that entities can use in combat. It also
+ * handles deleting entities at the end of the program or when the run out of health in combat.
+ *
+ * Jack Wyand, Parvini Coonjoobeeharry & Swetha Jagannath, December 3 2025, v1.0.4
+ */
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
