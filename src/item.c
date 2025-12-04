@@ -2,7 +2,7 @@
  * from items.txt, and create a new item on the heap. It also displays items, both individually and
  * as an inventory.
  * 
- * Jack Wyand, Parvini Coonjoobeeharry & Swetha Jagannath, December 3 2025, v1.0.4
+ * Jack Wyand & Swetha Jagannath, December 3 2025, v1.0.4
  */
 
 #include <stdlib.h>

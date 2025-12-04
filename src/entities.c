@@ -2,7 +2,7 @@
  * actions: attack and useItem. These are the main actions that entities can use in combat. It also
  * handles deleting entities at the end of the program or when the run out of health in combat.
  *
- * Jack Wyand, Parvini Coonjoobeeharry & Swetha Jagannath, December 3 2025, v1.0.4
+ * Jack Wyand & Swetha Jagannath, December 3 2025, v1.0.4
  */
 
 #include <stdlib.h>
