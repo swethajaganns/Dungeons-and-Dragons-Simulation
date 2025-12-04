@@ -102,7 +102,625 @@ How to play:
   item varies from item to item, however in this game you will mostly have healing
   items. These will allow you to regain a certain amount of health. Finally, viewing
   your inventory allows you to see what items you have before using them, and does
-  not take up your turn.' ''
+  take up your turn.' ''
+
+# testing shop
+test './gametest' 1 '' '=== Welcome to the Shop ===
+You have 60 gold.
+You must choose: weapon, armor, healing bundle.
+
+Choose your weapon:
+1. Dagger | 8 damage | 10 gold
+2. Longsword | 15 damage | 20 gold
+3. Greataxe | 20 damage | 30 gold
+Enter choice: ' '
+Encountered unexpected EOF, exiting...'
+
+test './gametest' 1 '2' '=== Welcome to the Shop ===
+You have 60 gold.
+You must choose: weapon, armor, healing bundle.
+
+Choose your weapon:
+1. Dagger | 8 damage | 10 gold
+2. Longsword | 15 damage | 20 gold
+3. Greataxe | 20 damage | 30 gold
+Enter choice: 
+Remaining gold: 40
+Choose your armor:
+1. Leather | 8 defence | 10 gold
+2. Chainmail | 10 defence | 20 gold
+3. Plate | 12 defence | 30 gold
+Enter choice: ' '
+Encountered unexpected EOF, exiting...'
+
+test './gametest' 1 'a
+3
+3' '=== Welcome to the Shop ===
+You have 60 gold.
+You must choose: weapon, armor, healing bundle.
+
+Choose your weapon:
+1. Dagger | 8 damage | 10 gold
+2. Longsword | 15 damage | 20 gold
+3. Greataxe | 20 damage | 30 gold
+Enter choice: Invalid input. Please enter a number: 
+Remaining gold: 30
+Choose your armor:
+1. Leather | 8 defence | 10 gold
+2. Chainmail | 10 defence | 20 gold
+3. Plate | 12 defence | 30 gold
+Enter choice: 
+Out of gold.
+
+A Skeleton appeared!
+
+--------------------Round 1--------------------
+
+========== Enemy Turn ==========
+Skeleton attacks Player with their Greataxe
+Skeleton dealt 13 damage to Player using their Greataxe!
+
+Your HP: 7 | Enemy HP: 20
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: ' '
+Encountered unexpected EOF, exiting...'
+
+# Completely out of gold case
+test './gametest' 1 '3
+3' '=== Welcome to the Shop ===
+You have 60 gold.
+You must choose: weapon, armor, healing bundle.
+
+Choose your weapon:
+1. Dagger | 8 damage | 10 gold
+2. Longsword | 15 damage | 20 gold
+3. Greataxe | 20 damage | 30 gold
+Enter choice: 
+Remaining gold: 30
+Choose your armor:
+1. Leather | 8 defence | 10 gold
+2. Chainmail | 10 defence | 20 gold
+3. Plate | 12 defence | 30 gold
+Enter choice: 
+Out of gold.
+
+A Skeleton appeared!
+
+--------------------Round 1--------------------
+
+========== Enemy Turn ==========
+Skeleton attacks Player with their Greataxe
+Skeleton dealt 13 damage to Player using their Greataxe!
+
+Your HP: 7 | Enemy HP: 20
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: ' '
+Encountered unexpected EOF, exiting...'
+
+#Full run through
+test './gametest' 0 '3
+2
+2
+1
+3
+a
+2
+1
+1
+1
+1
+1
+2
+7
+a
+1
+1
+1
+1
+1' '=== Welcome to the Shop ===
+You have 60 gold.
+You must choose: weapon, armor, healing bundle.
+
+Choose your weapon:
+1. Dagger | 8 damage | 10 gold
+2. Longsword | 15 damage | 20 gold
+3. Greataxe | 20 damage | 30 gold
+Enter choice: 
+Remaining gold: 30
+Choose your armor:
+1. Leather | 8 defence | 10 gold
+2. Chainmail | 10 defence | 20 gold
+3. Plate | 12 defence | 30 gold
+Enter choice: 
+Remaining gold: 10
+Choose your healing item bundle:
+1. 10 gold for 2 random items
+2. 20 gold for 4 random items
+3. 30 gold for 6 random items
+Enter choice: Not enough gold.
+Enter choice: 
+A Goblin appeared!
+
+--------------------Round 1--------------------
+
+Your HP: 20 | Enemy HP: 15
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: 
+-----Inventory-----
+1. Large Healing Potion
+2. Nice Cream
+3. 
+4. 
+5. 
+6. 
+
+Your HP: 20 | Enemy HP: 15
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: Invalid input, please enter a valid number: 
+-----Inventory-----
+1. Large Healing Potion
+2. Nice Cream
+3. 
+4. 
+5. 
+6. 
+Item: Used Large Healing Potion and regained 0 health! (health maxed out)
+
+========== Enemy Turn ==========
+Goblin attacks Player with their Longsword
+The attack missed!
+
+--------------------Round 2--------------------
+
+Your HP: 20 | Enemy HP: 15
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: 
+Player attacks Goblin with their Greataxe
+The attack missed!
+
+========== Enemy Turn ==========
+Goblin attacks Player with their Longsword
+The attack missed!
+
+--------------------Round 3--------------------
+
+Your HP: 20 | Enemy HP: 15
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: 
+Player attacks Goblin with their Greataxe
+The attack missed!
+
+========== Enemy Turn ==========
+Goblin attacks Player with their Longsword
+The attack missed!
+
+--------------------Round 4--------------------
+
+Your HP: 20 | Enemy HP: 15
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: 
+Player attacks Goblin with their Greataxe
+Player dealt 1 damage to Goblin using their Greataxe!
+
+========== Enemy Turn ==========
+Goblin attacks Player with their Longsword
+The attack missed!
+
+--------------------Round 5--------------------
+
+Your HP: 20 | Enemy HP: 14
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: 
+Player attacks Goblin with their Greataxe
+The attack missed!
+
+========== Enemy Turn ==========
+Goblin attacks Player with their Longsword
+Goblin dealt 13 damage to Player using their Longsword!
+
+--------------------Round 6--------------------
+
+Your HP: 7 | Enemy HP: 14
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: 
+-----Inventory-----
+1. Nice Cream
+2. 
+3. 
+4. 
+5. 
+6. 
+Item: No item there.
+Item: Invalid input, please enter a valid number: Used Nice Cream and regained 9 health!
+
+========== Enemy Turn ==========
+Goblin attacks Player with their Longsword
+Goblin dealt 7 damage to Player using their Longsword!
+
+--------------------Round 7--------------------
+
+Your HP: 9 | Enemy HP: 14
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: 
+Player attacks Goblin with their Greataxe
+Player dealt 10 damage to Goblin using their Greataxe!
+
+========== Enemy Turn ==========
+Goblin attacks Player with their Longsword
+The attack missed!
+
+--------------------Round 8--------------------
+
+Your HP: 9 | Enemy HP: 4
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: 
+Player attacks Goblin with their Greataxe
+The attack missed!
+
+========== Enemy Turn ==========
+Goblin attacks Player with their Longsword
+Goblin dealt 3 damage to Player using their Longsword!
+
+--------------------Round 9--------------------
+
+Your HP: 6 | Enemy HP: 4
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: 
+Player attacks Goblin with their Greataxe
+Player dealt 7 damage to Goblin using their Greataxe!
+
+=== You Win! ===
+Enemies Defeated: 1
+
+A Orc appeared!
+
+--------------------Round 1--------------------
+
+Your HP: 6 | Enemy HP: 25
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: 
+Player attacks Orc with their Greataxe
+Player dealt 20 damage to Orc using their Greataxe!
+
+========== Enemy Turn ==========
+Orc attacks Player with their Dagger
+Orc dealt 7 damage to Player using their Dagger!
+
+=== You Lose! ===
+Enemies Defeated: 1' ''
+
+# Not enough gold case
+test './gametest' 1 '3
+2
+1
+2
+1
+2
+1
+2' '=== Welcome to the Shop ===
+You have 60 gold.
+You must choose: weapon, armor, healing bundle.
+
+Choose your weapon:
+1. Dagger | 8 damage | 10 gold
+2. Longsword | 15 damage | 20 gold
+3. Greataxe | 20 damage | 30 gold
+Enter choice: 
+Remaining gold: 30
+Choose your armor:
+1. Leather | 8 defence | 10 gold
+2. Chainmail | 10 defence | 20 gold
+3. Plate | 12 defence | 30 gold
+Enter choice: 
+Remaining gold: 10
+Choose your healing item bundle:
+1. 10 gold for 2 random items
+2. 20 gold for 4 random items
+3. 30 gold for 6 random items
+Enter choice: 
+A Goblin appeared!
+
+--------------------Round 1--------------------
+
+Your HP: 20 | Enemy HP: 15
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: 
+-----Inventory-----
+1. Large Healing Potion
+2. Nice Cream
+3. 
+4. 
+5. 
+6. 
+Item: Used Large Healing Potion and regained 0 health! (health maxed out)
+
+========== Enemy Turn ==========
+Goblin attacks Player with their Longsword
+The attack missed!
+
+--------------------Round 2--------------------
+
+Your HP: 20 | Enemy HP: 15
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: 
+-----Inventory-----
+1. Nice Cream
+2. 
+3. 
+4. 
+5. 
+6. 
+Item: Used Nice Cream and regained 0 health! (health maxed out)
+
+========== Enemy Turn ==========
+Goblin attacks Player with their Longsword
+The attack missed!
+
+--------------------Round 3--------------------
+
+Your HP: 20 | Enemy HP: 15
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: 
+Player reached for an item but realized they have none!
+
+========== Enemy Turn ==========
+Goblin attacks Player with their Longsword
+The attack missed!
+
+--------------------Round 4--------------------
+
+Your HP: 20 | Enemy HP: 15
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: ' '
+Encountered unexpected EOF, exiting...'
+
+test './gametest' 1 '3
+2
+2' '=== Welcome to the Shop ===
+You have 60 gold.
+You must choose: weapon, armor, healing bundle.
+
+Choose your weapon:
+1. Dagger | 8 damage | 10 gold
+2. Longsword | 15 damage | 20 gold
+3. Greataxe | 20 damage | 30 gold
+Enter choice: 
+Remaining gold: 30
+Choose your armor:
+1. Leather | 8 defence | 10 gold
+2. Chainmail | 10 defence | 20 gold
+3. Plate | 12 defence | 30 gold
+Enter choice: 
+Remaining gold: 10
+Choose your healing item bundle:
+1. 10 gold for 2 random items
+2. 20 gold for 4 random items
+3. 30 gold for 6 random items
+Enter choice: Not enough gold.
+Enter choice: ' '
+Encountered unexpected EOF, exiting...'
+
+# Testing inventory clearing
+test './gametest' 0 '1
+1
+1
+1
+1
+1
+1
+1
+1' '=== Welcome to the Shop ===
+You have 60 gold.
+You must choose: weapon, armor, healing bundle.
+
+Choose your weapon:
+1. Dagger | 8 damage | 10 gold
+2. Longsword | 15 damage | 20 gold
+3. Greataxe | 20 damage | 30 gold
+Enter choice: 
+Remaining gold: 50
+Choose your armor:
+1. Leather | 8 defence | 10 gold
+2. Chainmail | 10 defence | 20 gold
+3. Plate | 12 defence | 30 gold
+Enter choice: 
+Remaining gold: 40
+Choose your healing item bundle:
+1. 10 gold for 2 random items
+2. 20 gold for 4 random items
+3. 30 gold for 6 random items
+Enter choice: 
+A Goblin appeared!
+
+--------------------Round 1--------------------
+
+Your HP: 20 | Enemy HP: 15
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: 
+Player attacks Goblin with their Dagger
+The attack missed!
+
+========== Enemy Turn ==========
+Goblin attacks Player with their Longsword
+The attack missed!
+
+--------------------Round 2--------------------
+
+Your HP: 20 | Enemy HP: 15
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: 
+Player attacks Goblin with their Dagger
+The attack missed!
+
+========== Enemy Turn ==========
+Goblin attacks Player with their Longsword
+Goblin dealt 5 damage to Player using their Longsword!
+
+--------------------Round 3--------------------
+
+Your HP: 15 | Enemy HP: 15
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: 
+Player attacks Goblin with their Dagger
+Player dealt 1 damage to Goblin using their Dagger!
+
+========== Enemy Turn ==========
+Goblin attacks Player with their Longsword
+Goblin dealt 7 damage to Player using their Longsword!
+
+--------------------Round 4--------------------
+
+Your HP: 8 | Enemy HP: 14
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: 
+Player attacks Goblin with their Dagger
+Player dealt 2 damage to Goblin using their Dagger!
+
+========== Enemy Turn ==========
+Goblin attacks Player with their Longsword
+Goblin dealt 7 damage to Player using their Longsword!
+
+--------------------Round 5--------------------
+
+Your HP: 1 | Enemy HP: 12
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: 
+Player attacks Goblin with their Dagger
+Player dealt 6 damage to Goblin using their Dagger!
+
+========== Enemy Turn ==========
+Goblin attacks Player with their Longsword
+The attack missed!
+
+--------------------Round 6--------------------
+
+Your HP: 1 | Enemy HP: 6
+
+========== Your Turn ==========
+Choose an action:
+1. Attack
+2. Use Item
+3. View inventory
+Enter choice: 
+Player attacks Goblin with their Dagger
+The attack missed!
+
+========== Enemy Turn ==========
+Goblin attacks Player with their Longsword
+Goblin dealt 3 damage to Player using their Longsword!
+
+=== You Lose! ===
+Enemies Defeated: 0' ''
 
 # return code
 exit $fails
