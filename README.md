@@ -36,4 +36,3 @@ We used [SemVer](http://semver.org/) for versioning.
 * **Swetha Jagannath: jaganns** - *Team 43 member & contributor.*
 * **Jack Wyand: wyandj** - *Team 43 member & contributor.*
 * **Parvini Coonjoobeeharry: coonjoop** - *Team 43 member & contributor.*
-* **Tianyu Bai: bait6** - *Team 43 member, did not contribute.*
